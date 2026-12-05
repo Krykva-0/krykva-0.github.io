@@ -151,7 +151,7 @@
 <header>
     <div class="header-top">
         <h1>Навигатор по аудиториям ХГУ</h1>
-        <span class="address-badge">г. Абакан, пр-т Ленина, 92/1 (ИТИ / ИИП / МИ)</span>
+        <span class="address-badge" id="addressBadge">г. Абакан, пр-т Ленина, 92/1 (ИТИ / ИИП / МИ)</span>
     </div>
 
     <div class="search-wrapper">
@@ -197,72 +197,14 @@
 </div>
 
 <script>
-    const BUILDING_ADDRESS = "г. Абакан, пр-т Ленина, 92/1";
+    // ===== Данные =====
+    let BUILDING_ADDRESS = "г. Абакан, пр-т Ленина, 92/1";
+    let customRoomsInfo = {};
+    let roomsData = [];
+    let selectedRoom = null;
+    let activeFloorFilter = 2;
 
-    // Специальные названия помещений с реальных планов 2 и 4 этажей
-    const customRoomsInfo = {
-        "225": { title: "Научный фонд зоомузея", type: "admin", hint: "Дальний конец левого крыла 2 этажа." },
-        "223": { title: "Научный фонд гербария", type: "admin", hint: "Левое крыло 2 этажа, рядом с 221." },
-        "221": { title: "Учебная аудитория 221", type: "room", hint: "Большая аудитория в левом крыле 2 этажа." },
-        "219": { title: "Заместитель директора ИИП по воспитательной работе", type: "admin", hint: "Левое крыло 2 этажа, рядом с лестницей." },
-        "209": { title: "Дирекция ИИП (каб. 209, 211, 213)", type: "admin", hint: "Юго-западный блок 2 этажа, у лестницы." },
-        "211": { title: "Дирекция ИИП (каб. 209, 211, 213)", type: "admin", hint: "Юго-западный блок 2 этажа, у лестницы." },
-        "213": { title: "Дирекция ИИП (каб. 209, 211, 213)", type: "admin", hint: "Юго-западный блок 2 этажа, у лестницы." },
-        "216": { title: "Лаборатория зоомузея", type: "admin", hint: "Центральный блок 2 этажа, ближе к северной лестнице." },
-        "214": { title: "Кафедра ИТИ (каб. 214)", type: "admin", hint: "Центральный блок 2 этажа." },
-        "210": { title: "Кафедра ИТИ (каб. 210, 212)", type: "admin", hint: "Центральный блок 2 этажа." },
-        "212": { title: "Кафедра ИТИ (каб. 210, 212)", type: "admin", hint: "Центральный блок 2 этажа." },
-        "207": { title: "Аудитория 207", type: "room", hint: "Нижний коридор 2 этажа, левая сторона." },
-        "205": { title: "Аудитория 205", type: "room", hint: "Нижний коридор 2 этажа, по центру." },
-        "203": { title: "Аудитория 203", type: "room", hint: "Нижний коридор 2 этажа, ближе к переходу в МИ." },
-        "206": { title: "Аудитория 206", type: "room", hint: "Нижний коридор 2 этажа, справа от санузла." },
-        "204": { title: "Аудитория 204", type: "room", hint: "Нижний коридор 2 этажа." },
-        "202": { title: "Аудитория 202", type: "room", hint: "Нижний коридор 2 этажа, крайняя справа." },
-
-        "423": { title: "Учебная аудитория 423", type: "room", hint: "Крупная аудитория в дальнем конце левого крыла 4 этажа." },
-        "421": { title: "Музей истории, археологии и этнографии", type: "room", hint: "Левое крыло 4 этажа, рядом с 423." },
-        "417": { title: "Заместитель директора ИТИ по воспитательной деятельности", type: "admin", hint: "Левое крыло 4 этажа, рядом с лестницей." },
-        "409": { title: "Дирекция ИТИ (каб. 409, 411, 413)", type: "admin", hint: "Юго-западный блок 4 этажа, у лестницы." },
-        "411": { title: "Дирекция ИТИ (каб. 409, 411, 413)", type: "admin", hint: "Юго-западный блок 4 этажа, у лестницы." },
-        "413": { title: "Дирекция ИТИ (каб. 409, 411, 413)", type: "admin", hint: "Юго-западный блок 4 этажа, у лестницы." },
-        "416": { title: "Учебная аудитория криминалистики", type: "room", hint: "Центральный блок 4 этажа, ближе к северной лестнице." },
-        "414": { title: "Криминалистическая лаборатория", type: "room", hint: "Центральный блок 4 этажа." },
-        "410": { title: "Ситуационная комната", type: "room", hint: "Центральный блок 4 этажа, напротив перехода в нижний коридор." },
-        "407": { title: "Аудитория 407", type: "room", hint: "Нижний коридор 4 этажа, левая сторона." },
-        "405": { title: "Аудитория 405", type: "room", hint: "Нижний коридор 4 этажа, по центру." },
-        "403": { title: "Аудитория 403", type: "room", hint: "Нижний коридор 4 этажа." },
-        "401": { title: "Аудитория 401", type: "admin", hint: "Нижний коридор 4 этажа, у перехода в Медицинский институт." },
-        "406": { title: "Аудитория 406", type: "room", hint: "Нижний коридор 4 этажа, справа от санузла." },
-        "404": { title: "Аудитория 404", type: "room", hint: "Нижний коридор 4 этажа." },
-        "402": { title: "Аудитория 402", type: "room", hint: "Нижний коридор 4 этажа, крайняя справа." }
-    };
-
-    const roomsData = [];
-
-    function addRoom(num, floor) {
-        const strNum = String(num);
-        const custom = customRoomsInfo[strNum];
-        roomsData.push({
-            id: `room_${strNum}`,
-            number: strNum,
-            floor: floor,
-            title: custom ? custom.title : `Учебная аудитория №${strNum}`,
-            type: custom ? custom.type : "room",
-            hint: custom ? custom.hint : `Поднимитесь на ${floor} этаж по центральной или боковой лестнице.`,
-            tags: custom ? [custom.title.toLowerCase(), `${floor} этаж`] : [`${floor} этаж`, "аудитория"]
-        });
-    }
-
-    // 2 этаж
-    [221, 225, 223, 219, 209, 211, 213, 216, 214, 210, 212, 207, 205, 203, 206, 204, 202].forEach(n => addRoom(n, 2));
-    // 4, 5, 6 этажи (01..23)
-    [4, 5, 6].forEach(floor => {
-        for (let i = 1; i <= 23; i++) {
-            addRoom(floor * 100 + i, floor);
-        }
-    });
-
-    // Векторные схемы этажей
+    // ===== Векторные схемы этажей =====
     const floorPlansSVG = {
         2: `
             <svg viewBox="0 0 560 520">
@@ -560,9 +502,7 @@
     floorPlansSVG[5] = buildUpperFloorSVG(5);
     floorPlansSVG[6] = buildUpperFloorSVG(6);
 
-    let selectedRoom = roomsData[0];
-    let activeFloorFilter = 2;
-
+    // ===== Логика =====
     function updateFloorButtons(floor) {
         activeFloorFilter = floor;
         document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -719,32 +659,71 @@
         }
     }
 
-    const searchInputEl = document.getElementById('searchInput');
-    searchInputEl.addEventListener('input', (e) => {
-        const val = e.target.value;
-        document.getElementById('clearBtn').style.display = val ? 'flex' : 'none';
-        const allMatches = getFilteredRooms(true);
-        renderDropdown(allMatches);
-
-        // Если введён точный 3-значный номер аудитории, карта сразу переключается на неё
-        const exactMatch = roomsData.find(r => r.number === val.trim());
-        if (exactMatch) {
-            selectRoom(exactMatch);
+    // ===== Инициализация после загрузки data.json =====
+    async function initApp() {
+        try {
+            const res = await fetch('data.json', { cache: 'no-store' });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.address) BUILDING_ADDRESS = data.address;
+                customRoomsInfo = data.rooms || {};
+            }
+        } catch (e) {
+            console.warn('data.json не загружен, используются значения по умолчанию:', e);
         }
-    });
 
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.search-wrapper')) {
-            document.getElementById('searchDropdown').classList.remove('open');
+        // Обновляем адрес в шапке
+        const badge = document.getElementById('addressBadge');
+        if (badge) badge.textContent = BUILDING_ADDRESS;
+
+        // Сборка roomsData
+        function addRoom(num, floor) {
+            const strNum = String(num);
+            const custom = customRoomsInfo[strNum];
+            roomsData.push({
+                id: `room_${strNum}`,
+                number: strNum,
+                floor: floor,
+                title: custom ? custom.title : `Учебная аудитория №${strNum}`,
+                type: custom ? custom.type : "room",
+                hint: custom ? custom.hint : `Поднимитесь на ${floor} этаж по центральной или боковой лестнице.`,
+                tags: custom ? [custom.title.toLowerCase(), `${floor} этаж`] : [`${floor} этаж`, "аудитория"]
+            });
         }
-    });
 
-    window.onload = () => {
+        [221, 225, 223, 219, 209, 211, 213, 216, 214, 210, 212, 207, 205, 203, 206, 204, 202].forEach(n => addRoom(n, 2));
+        [4, 5, 6].forEach(floor => {
+            for (let i = 1; i <= 23; i++) addRoom(floor * 100 + i, floor);
+        });
+
+        updateFloorButtons(2);
+        selectRoom(roomsData[0]);
+
         const params = new URLSearchParams(window.location.search);
         const roomParam = params.get('room');
         const initialRoom = roomParam ? roomsData.find(r => r.number === roomParam) : null;
-        selectRoom(initialRoom || roomsData[0]);
-    };
+        if (initialRoom) selectRoom(initialRoom);
+
+        // Поиск
+        const searchInputEl = document.getElementById('searchInput');
+        searchInputEl.addEventListener('input', (e) => {
+            const val = e.target.value;
+            document.getElementById('clearBtn').style.display = val ? 'flex' : 'none';
+            const allMatches = getFilteredRooms(true);
+            renderDropdown(allMatches);
+
+            const exactMatch = roomsData.find(r => r.number === val.trim());
+            if (exactMatch) selectRoom(exactMatch);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-wrapper')) {
+                document.getElementById('searchDropdown').classList.remove('open');
+            }
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
 </script>
 
 </body>
