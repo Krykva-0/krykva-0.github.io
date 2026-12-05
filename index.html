@@ -204,7 +204,7 @@
     let selectedRoom = null;
     let activeFloorFilter = 2;
 
-    // ===== Векторные схемы этажей =====
+    // ===== Векторные схемы этажей (подписи названий теперь динамические) =====
     const floorPlansSVG = {
         2: `
             <svg viewBox="0 0 560 520">
@@ -220,12 +220,10 @@
                 <g onclick="selectRoomByNumber('225')">
                     <rect id="svg_225" x="48" y="18" width="122" height="55" class="svg-room-admin"/>
                     <text x="109" y="38" class="svg-label">225</text>
-                    <text x="109" y="54" class="svg-sublabel">Фонд зоомузея</text>
                 </g>
                 <g onclick="selectRoomByNumber('223')">
                     <rect id="svg_223" x="48" y="76" width="122" height="55" class="svg-room-admin"/>
                     <text x="109" y="96" class="svg-label">223</text>
-                    <text x="109" y="112" class="svg-sublabel">Фонд гербария</text>
                 </g>
                 <g onclick="selectRoomByNumber('221')">
                     <rect id="svg_221" x="48" y="134" width="122" height="115" class="svg-room"/>
@@ -234,7 +232,6 @@
                 <g onclick="selectRoomByNumber('219')">
                     <rect id="svg_219" x="48" y="252" width="122" height="52" class="svg-room-admin"/>
                     <text x="109" y="270" class="svg-label">219</text>
-                    <text x="109" y="286" class="svg-sublabel">Зам. дир. ИИП</text>
                 </g>
 
                 <rect x="48" y="307" width="122" height="38" class="svg-service"/>
@@ -244,24 +241,20 @@
                     <rect id="svg_211" x="48" y="348" width="110" height="72" fill="transparent" pointer-events="none"/>
                     <rect id="svg_213" x="48" y="348" width="110" height="72" fill="transparent" pointer-events="none"/>
                     <text x="103" y="376" class="svg-label">209, 211, 213</text>
-                    <text x="103" y="394" class="svg-sublabel">Дирекция ИИП</text>
                 </g>
 
                 <g onclick="selectRoomByNumber('216')">
                     <rect id="svg_216" x="202" y="74" width="93" height="65" class="svg-room-admin"/>
                     <text x="248" y="98" class="svg-label">216</text>
-                    <text x="248" y="114" class="svg-sublabel">Лаб. зоомузея</text>
                 </g>
                 <g onclick="selectRoomByNumber('214')">
                     <rect id="svg_214" x="202" y="142" width="93" height="45" class="svg-room-admin"/>
                     <text x="248" y="158" class="svg-label">214</text>
-                    <text x="248" y="172" class="svg-sublabel">Кафедра ИТИ</text>
                 </g>
                 <g onclick="selectRoomByNumber('210')">
                     <rect id="svg_210" x="202" y="190" width="93" height="65" class="svg-room-admin"/>
                     <rect id="svg_212" x="202" y="190" width="93" height="65" fill="transparent" pointer-events="none"/>
                     <text x="248" y="214" class="svg-label">210, 212</text>
-                    <text x="248" y="230" class="svg-sublabel">Кафедра ИТИ</text>
                 </g>
 
                 <rect x="202" y="265" width="75" height="68" class="svg-service"/>
@@ -314,12 +307,10 @@
                 <g onclick="selectRoomByNumber('421')">
                     <rect id="svg_421" x="48" y="186" width="122" height="63" class="svg-room"/>
                     <text x="109" y="208" class="svg-label">421</text>
-                    <text x="109" y="224" class="svg-sublabel">Музей истории</text>
                 </g>
                 <g onclick="selectRoomByNumber('417')">
                     <rect id="svg_417" x="48" y="252" width="122" height="52" class="svg-room-admin"/>
                     <text x="109" y="270" class="svg-label">417</text>
-                    <text x="109" y="286" class="svg-sublabel">Зам. дир. ИТИ</text>
                 </g>
                 <rect x="48" y="307" width="122" height="38" class="svg-service"/>
                 <text x="109" y="326" class="svg-sublabel">Лестница</text>
@@ -328,23 +319,19 @@
                     <rect id="svg_411" x="48" y="348" width="110" height="72" fill="transparent" pointer-events="none"/>
                     <rect id="svg_413" x="48" y="348" width="110" height="72" fill="transparent" pointer-events="none"/>
                     <text x="103" y="376" class="svg-label">409, 411, 413</text>
-                    <text x="103" y="394" class="svg-sublabel">Дирекция ИТИ</text>
                 </g>
 
                 <g onclick="selectRoomByNumber('416')">
                     <rect id="svg_416" x="202" y="74" width="93" height="65" class="svg-room"/>
                     <text x="248" y="98" class="svg-label">416</text>
-                    <text x="248" y="114" class="svg-sublabel">Криминалистика</text>
                 </g>
                 <g onclick="selectRoomByNumber('414')">
                     <rect id="svg_414" x="202" y="142" width="93" height="55" class="svg-room"/>
                     <text x="248" y="162" class="svg-label">414</text>
-                    <text x="248" y="178" class="svg-sublabel">Лаб. криминал.</text>
                 </g>
                 <g onclick="selectRoomByNumber('410')">
                     <rect id="svg_410" x="202" y="200" width="93" height="55" class="svg-room"/>
                     <text x="248" y="220" class="svg-label">410</text>
-                    <text x="248" y="236" class="svg-sublabel">Ситуац. комната</text>
                 </g>
 
                 <rect x="202" y="265" width="75" height="68" class="svg-service"/>
@@ -595,6 +582,44 @@
         });
     }
 
+    // Подписи названий на SVG (строятся из data.json)
+    function applyDynamicSvgLabels() {
+        const wrapper = document.getElementById('floorplan-wrapper');
+        if (!wrapper) return;
+        const svg = wrapper.querySelector('svg');
+        if (!svg) return;
+
+        // Для каждого rect с id вида svg_<номер>
+        svg.querySelectorAll('rect[id^="svg_"]').forEach(rect => {
+            const number = rect.id.replace('svg_', '');
+            const room = roomsData.find(r => r.number === number);
+            if (!room) return;
+
+            // Группа, в которой лежит этот rect
+            const g = rect.closest('g');
+            if (!g) return;
+
+            // Убираем старую статичную подпись, если осталась
+            const oldSub = g.querySelector('.svg-sublabel');
+            if (oldSub) oldSub.remove();
+
+            // Считаем координаты подписи: по центру прямоугольника, ниже номера
+            const x = Number(rect.getAttribute('x')) + Number(rect.getAttribute('width')) / 2;
+            const y = Number(rect.getAttribute('y')) + Number(rect.getAttribute('height')) / 2 + 14;
+
+            // Обрезаем слишком длинные названия для схемы
+            let label = room.title || '';
+            if (label.length > 24) label = label.slice(0, 22) + '…';
+
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', x);
+            text.setAttribute('y', y);
+            text.setAttribute('class', 'svg-sublabel');
+            text.textContent = label;
+            g.appendChild(text);
+        });
+    }
+
     function selectRoom(room) {
         selectedRoom = room;
         updateFloorButtons(room.floor);
@@ -617,6 +642,9 @@
         document.getElementById('planHeading').textContent = `План ${room.floor}-го этажа`;
         const wrapper = document.getElementById('floorplan-wrapper');
         wrapper.innerHTML = floorPlansSVG[room.floor] || '<p>Схема этажа отсутствует</p>';
+
+        // Подписи названий из data.json
+        applyDynamicSvgLabels();
 
         const targetRect = document.getElementById(`svg_${room.number}`);
         if (targetRect) {
@@ -672,11 +700,9 @@
             console.warn('data.json не загружен, используются значения по умолчанию:', e);
         }
 
-        // Обновляем адрес в шапке
         const badge = document.getElementById('addressBadge');
         if (badge) badge.textContent = BUILDING_ADDRESS;
 
-        // Сборка roomsData
         function addRoom(num, floor) {
             const strNum = String(num);
             const custom = customRoomsInfo[strNum];
@@ -704,7 +730,6 @@
         const initialRoom = roomParam ? roomsData.find(r => r.number === roomParam) : null;
         if (initialRoom) selectRoom(initialRoom);
 
-        // Поиск
         const searchInputEl = document.getElementById('searchInput');
         searchInputEl.addEventListener('input', (e) => {
             const val = e.target.value;
