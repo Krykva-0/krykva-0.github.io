@@ -1,809 +1,1235 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Навигатор по аудиториям ХГУ + редактор плана</title>
-<style>
-:root{--primary:#2563eb;--highlight:#22c55e;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:var(--bg);color:var(--text);padding:14px;max-width:1200px;margin:0 auto}
-header{margin-bottom:14px;position:relative;z-index:50}
-.header-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-h1{font-size:1.4rem}
-.address-badge{font-size:.85rem;color:var(--muted);font-weight:500}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.btn{padding:8px 12px;border:1px solid var(--border);background:var(--card);border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--text)}
-.btn:hover{border-color:var(--primary)}
-.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
-.btn.danger{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Навигатор по аудиториям ХГУ (пр-т Ленина, 92/1)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --highlight: #22c55e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+        }
 
-.search-wrapper{position:relative;width:100%;margin-bottom:10px}
-.search-input{width:100%;padding:12px 40px 12px 14px;font-size:16px;border:2px solid var(--border);border-radius:12px;outline:none;background:var(--card)}
-.search-input:focus{border-color:var(--primary)}
-.clear-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:#cbd5e1;color:#fff;border:none;width:22px;height:22px;border-radius:50%;font-size:13px;cursor:pointer;display:none;align-items:center;justify-content:center;font-weight:bold}
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1200px; margin: 0 auto; }
 
-.search-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.16);max-height:55vh;overflow-y:auto;display:none;z-index:100}
-.search-dropdown.open{display:block}
-.dropdown-item{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.dropdown-item:last-child{border-bottom:none}
-.dropdown-item:hover{background:#eff6ff}
-.dropdown-left{display:flex;flex-direction:column}
-.dropdown-num{font-weight:700;color:var(--primary);font-size:.95rem}
-.dropdown-title{font-size:.85rem}
-.dropdown-floor{font-size:.75rem;background:#e2e8f0;padding:3px 8px;border-radius:6px;font-weight:600;white-space:nowrap}
+        header { margin-bottom: 14px; position: relative; z-index: 50; }
+        .header-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        h1 { font-size: 1.4rem; }
+        .address-badge { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+        .top-actions { display: flex; gap: 8px; align-items: center; }
+        .top-btn {
+            padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--card); font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            color: var(--text); transition: all .15s;
+        }
+        .top-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .top-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-.floor-filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.floor-filters::-webkit-scrollbar{display:none}
-.filter-btn{padding:7px 14px;border:1px solid var(--border);background:var(--card);border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600;white-space:nowrap}
-.filter-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+        .search-wrapper { position: relative; width: 100%; margin-bottom: 10px; }
+        .search-input {
+            width: 100%; padding: 12px 40px 12px 14px; font-size: 16px;
+            border: 2px solid var(--border); border-radius: 12px;
+            outline: none; transition: border-color 0.2s; background: var(--card);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+        .search-input:focus { border-color: var(--primary); }
 
-.layout{display:grid;grid-template-columns:350px 1fr;gap:18px;align-items:start}
-.sidebar-wrapper{display:flex;flex-direction:column;gap:8px}
-.mobile-toggle-list{display:none;width:100%;padding:11px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-weight:600;font-size:.9rem;color:var(--primary);cursor:pointer}
-.results-list{display:flex;flex-direction:column;gap:8px;max-height:74vh;overflow-y:auto;padding-right:4px}
-.room-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer}
-.room-card:hover{border-color:var(--primary)}
-.room-card.active{border:2px solid var(--primary);background:#eff6ff}
-.room-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.room-number{font-weight:700;font-size:1.02rem;color:var(--primary)}
-.room-badge{font-size:.74rem;background:#e2e8f0;padding:2px 8px;border-radius:6px;font-weight:600;color:#334155}
-.room-title{font-weight:600;font-size:.92rem;margin-bottom:2px}
-.room-meta{font-size:.8rem;color:var(--muted)}
+        .clear-btn {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: #cbd5e1; color: #ffffff; border: none; width: 22px; height: 22px;
+            border-radius: 50%; font-size: 13px; cursor: pointer; display: none;
+            align-items: center; justify-content: center; font-weight: bold;
+        }
 
-.viewer{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
-.info-banner{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.info-banner h2{font-size:1.2rem;margin-bottom:6px;line-height:1.3}
-.info-details{display:flex;flex-wrap:wrap;gap:12px;font-size:.88rem;color:var(--muted);margin-bottom:8px}
-.info-hint{background:#fefce8;border-left:3px solid #eab308;padding:8px 12px;font-size:.88rem;border-radius:4px;color:#713f12}
+        .search-dropdown {
+            position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+            max-height: 55vh; overflow-y: auto; display: none; z-index: 100;
+        }
+        .search-dropdown.open { display: block; }
+        .dropdown-item {
+            padding: 11px 14px; border-bottom: 1px solid var(--border);
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .dropdown-item:last-child { border-bottom: none; }
+        .dropdown-item:active, .dropdown-item:hover { background: #eff6ff; }
+        .dropdown-left { display: flex; flex-direction: column; }
+        .dropdown-num { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+        .dropdown-title { font-size: 0.85rem; color: var(--text); }
+        .dropdown-floor { font-size: 0.75rem; background: #e2e8f0; padding: 3px 8px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
 
-.plan-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.plan-title{font-weight:700;font-size:.95rem;color:#334155}
-.legend{display:flex;gap:12px;font-size:.78rem;color:var(--muted)}
-.legend-item{display:flex;align-items:center;gap:5px}
-.legend-dot{width:11px;height:11px;border-radius:3px;border:1px solid #94a3b8}
+        .floor-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+        .floor-filters::-webkit-scrollbar { display: none; }
+        .filter-btn {
+            padding: 7px 14px; border: 1px solid var(--border); background: var(--card);
+            border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--text);
+            white-space: nowrap; transition: all 0.15s; flex-shrink: 0;
+        }
+        .filter-btn:hover { border-color: var(--primary); }
+        .filter-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
 
-.plan-container{width:100%;border-radius:10px;border:1px solid var(--border);background:#f1f5f9;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden;touch-action:manipulation}
-svg{width:100%;height:auto;max-height:520px;user-select:none}
-.svg-wall{fill:#e2e8f0;stroke:#94a3b8;stroke-width:2}
-.svg-corridor{fill:#fff}
-.svg-room{fill:#e0f2fe;stroke:#94a3b8;stroke-width:1.5;cursor:pointer;transition:fill .15s}
-.svg-room-admin{fill:#fee2e2;stroke:#94a3b8;stroke-width:1.5;cursor:pointer;transition:fill .15s}
-.svg-room-service{fill:#cbd5e1;stroke:#94a3b8;stroke-width:1.5;cursor:pointer}
-.svg-room:hover,.svg-room-admin:hover{fill:#bae6fd}
-.svg-room.highlighted,.svg-room-admin.highlighted,.svg-room-service.highlighted{fill:var(--highlight)!important;stroke:#15803d;stroke-width:2.5}
-.svg-label{font-size:11px;font-weight:700;fill:#0f172a;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
-.svg-sublabel{font-size:8.5px;fill:#334155;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+        .layout { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
 
-.editor-modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:200;padding:10px}
-.editor-modal.open{display:flex}
-.editor-box{background:#fff;border-radius:12px;width:100%;max-width:1000px;max-height:96vh;overflow:auto;padding:14px}
-.editor-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.editor-canvas-wrap{position:relative;border:1px solid var(--border);border-radius:10px;background:#f8fafc;overflow:hidden}
-#editorSvg{display:block;width:100%;height:auto;max-height:60vh;background:#fff;cursor:crosshair;touch-action:none}
-.editor-grid line{stroke:#e2e8f0;stroke-width:1}
-.editor-rect{fill:rgba(224,242,254,.85);stroke:#2563eb;stroke-width:1.5;cursor:move}
-.editor-rect.sel{fill:rgba(34,197,94,.35);stroke:#15803d;stroke-width:2.5}
-.editor-rect.admin{fill:rgba(254,226,226,.85);stroke:#b91c1c}
-.editor-rect.service{fill:rgba(203,213,225,.85);stroke:#64748b}
-.editor-rect text{font-size:11px;font-weight:700;fill:#0f172a;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
-.editor-panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.editor-panel label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:4px}
-.editor-panel input,.editor-panel select{padding:8px;border:1px solid var(--border);border-radius:8px;font-size:.9rem}
-.editor-hint{font-size:.8rem;color:var(--muted);margin-top:6px}
+        .sidebar-wrapper { display: flex; flex-direction: column; gap: 8px; }
+        .mobile-toggle-list {
+            display: none; width: 100%; padding: 11px; background: var(--card);
+            border: 1px solid var(--border); border-radius: 10px; font-weight: 600;
+            font-size: 0.9rem; color: var(--primary); cursor: pointer; text-align: center;
+        }
 
-@media (max-width:860px){
-  body{padding:10px}
-  h1{font-size:1.2rem}
-  .layout{display:flex;flex-direction:column;gap:12px}
-  .viewer{order:1;width:100%;padding:12px}
-  .sidebar-wrapper{order:2;width:100%}
-  .mobile-toggle-list{display:block}
-  .results-list{display:none;max-height:45vh}
-  .results-list.expanded{display:flex}
-  svg{max-height:54vh}
-  .editor-panel{grid-template-columns:1fr}
-}
-</style>
+        .results-list { display: flex; flex-direction: column; gap: 8px; max-height: 74vh; overflow-y: auto; padding-right: 4px; }
+        .room-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px 14px; cursor: pointer; transition: all 0.15s;
+        }
+        .room-card:hover { border-color: var(--primary); }
+        .room-card.active { border: 2px solid var(--primary); background: #eff6ff; }
+        .room-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .room-number { font-weight: 700; font-size: 1.02rem; color: var(--primary); }
+        .room-badge { font-size: 0.74rem; background: #e2e8f0; padding: 2px 8px; border-radius: 6px; font-weight: 600; color: #334155; }
+        .room-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 2px; }
+        .room-meta { font-size: 0.8rem; color: var(--muted); }
+
+        .viewer { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+        .info-banner { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+        .info-banner h2 { font-size: 1.2rem; margin-bottom: 6px; line-height: 1.3; }
+        .info-details { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.88rem; color: var(--muted); margin-bottom: 8px; }
+        .info-hint { background: #fefce8; border-left: 3px solid #eab308; padding: 8px 12px; font-size: 0.88rem; border-radius: 4px; color: #713f12; }
+
+        .plan-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .plan-title { font-weight: 700; font-size: 0.95rem; color: #334155; }
+        .legend { display: flex; gap: 12px; font-size: 0.78rem; color: var(--muted); }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .legend-dot { width: 11px; height: 11px; border-radius: 3px; border: 1px solid #94a3b8; }
+
+        .plan-container {
+            width: 100%; border-radius: 10px; border: 1px solid var(--border);
+            background: #f1f5f9; display: flex; align-items: center; justify-content: center;
+            padding: 10px; overflow: hidden; touch-action: manipulation;
+        }
+
+        svg { width: 100%; height: auto; max-height: 520px; user-select: none; }
+        .svg-wall { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 2; }
+        .svg-corridor { fill: #ffffff; }
+        .svg-room { fill: #e0f2fe; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; transition: fill 0.15s; }
+        .svg-room-admin { fill: #fee2e2; stroke: #94a3b8; stroke-width: 1.5; cursor: pointer; transition: fill 0.15s; }
+        .svg-room:hover, .svg-room-admin:hover { fill: #bae6fd; }
+        .svg-room.highlighted, .svg-room-admin.highlighted { fill: var(--highlight) !important; stroke: #15803d; stroke-width: 2.5; }
+        .svg-service { fill: #cbd5e1; stroke: #94a3b8; stroke-width: 1.5; }
+        .svg-label { font-size: 11px; font-weight: 700; fill: #0f172a; pointer-events: none; text-anchor: middle; dominant-baseline: middle; }
+        .svg-sublabel { font-size: 8.5px; fill: #334155; pointer-events: none; text-anchor: middle; dominant-baseline: middle; }
+        .svg-room.highlighted + text, .svg-room-admin.highlighted + text { fill: #ffffff; }
+
+        /* ===== Режим редактора ===== */
+        .editor-panel {
+            background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+            padding: 12px; margin-bottom: 14px; display: none;
+        }
+        .editor-panel.open { display: block; }
+        .editor-panel h3 { font-size: 1rem; margin-bottom: 8px; }
+        .editor-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; align-items: center; }
+        .editor-row label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+        .editor-row input, .editor-row select {
+            padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;
+            font-size: 0.85rem; background: #fff; color: var(--text); outline: none;
+        }
+        .editor-row input:focus, .editor-row select:focus { border-color: var(--primary); }
+        .editor-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn {
+            padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            color: var(--text); transition: all .15s;
+        }
+        .btn:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+        .btn-danger { background: #fff; color: var(--danger); border-color: #fecaca; }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+        .editor-note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+        /* В редакторе кабинеты перетаскиваемы */
+        .editor-mode .svg-room, .editor-mode .svg-room-admin { cursor: move; }
+        .editor-mode .svg-room.editing-drag, .editor-mode .svg-room-admin.editing-drag { opacity: 0.6; }
+
+        .room-card .card-actions { display: flex; gap: 6px; margin-top: 6px; }
+        .room-card .card-actions button {
+            font-size: 0.72rem; padding: 4px 8px; border-radius: 6px;
+            border: 1px solid var(--border); background: #fff; cursor: pointer; color: var(--muted);
+        }
+        .room-card .card-actions button:hover { color: var(--primary); border-color: var(--primary); }
+        .room-card .card-actions button.del:hover { color: var(--danger); border-color: var(--danger); }
+
+        @media (max-width: 860px) {
+            body { padding: 10px; }
+            h1 { font-size: 1.2rem; }
+            .layout { display: flex; flex-direction: column; gap: 12px; }
+            .viewer { order: 1; width: 100%; padding: 12px; }
+            .sidebar-wrapper { order: 2; width: 100%; }
+            .mobile-toggle-list { display: block; }
+            .results-list { display: none; max-height: 45vh; }
+            .results-list.expanded { display: flex; }
+            .info-banner h2 { font-size: 1.05rem; }
+            svg { max-height: 54vh; }
+        }
+    </style>
 </head>
 <body>
 
 <header>
-  <div class="header-top">
-    <h1>Навигатор по аудиториям ХГУ</h1>
-    <span class="address-badge" id="addressBadge">г. Абакан, пр-т Ленина, 92/1 ИТИ</span>
-  </div>
+    <div class="header-top">
+        <h1>Навигатор по аудиториям ХГУ</h1>
+        <div class="top-actions">
+            <button type="button" class="top-btn" id="editorToggleBtn" onclick="toggleEditor()">✏️ Редактор</button>
+            <span class="address-badge" id="addressBadge">г. Абакан, пр-т Ленина, 92/1 ИТИ</span>
+        </div>
+    </div>
 
-  <div class="toolbar">
-    <button class="btn primary" onclick="openEditor()">✏️ Редактор плана</button>
-    <button class="btn" onclick="exportPlan()">⬇️ Экспорт JSON</button>
-    <button class="btn" onclick="document.getElementById('importFile').click()">⬆️ Импорт JSON</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importPlan(event)">
-    <button class="btn danger" onclick="resetPlan()">🔄 Сбросить к стандартному</button>
-  </div>
+    <div class="search-wrapper">
+        <input type="text" id="searchInput" class="search-input" placeholder="Поиск по номеру или названию (221, 416, дирекция, зоомузей)..." autocomplete="off">
+        <button type="button" id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
+        <div id="searchDropdown" class="search-dropdown"></div>
+    </div>
 
-  <div class="search-wrapper">
-    <input type="text" id="searchInput" class="search-input" placeholder="Поиск по номеру или названию (221, 416, дирекция, зоомузей)..." autocomplete="off">
-    <button type="button" id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
-    <div id="searchDropdown" class="search-dropdown"></div>
-  </div>
-
-  <div class="floor-filters" id="floorFilters">
-    <button class="filter-btn" data-floor="1" onclick="switchFloorDirectly(1)">1 этаж</button>
-    <button class="filter-btn active" data-floor="2" onclick="switchFloorDirectly(2)">2 этаж</button>
-    <button class="filter-btn" data-floor="4" onclick="switchFloorDirectly(4)">4 этаж</button>
-    <button class="filter-btn" data-floor="5" onclick="switchFloorDirectly(5)">5 этаж</button>
-    <button class="filter-btn" data-floor="6" onclick="switchFloorDirectly(6)">6 этаж</button>
-  </div>
+    <div class="floor-filters" id="floorFilters">
+        <button class="filter-btn active" data-floor="2" onclick="switchFloorDirectly(2)">2 этаж</button>
+        <button class="filter-btn" data-floor="4" onclick="switchFloorDirectly(4)">4 этаж</button>
+        <button class="filter-btn" data-floor="5" onclick="switchFloorDirectly(5)">5 этаж</button>
+        <button class="filter-btn" data-floor="6" onclick="switchFloorDirectly(6)">6 этаж</button>
+    </div>
 </header>
 
-<div class="layout">
-  <div class="sidebar-wrapper">
-    <button type="button" class="mobile-toggle-list" id="toggleListBtn" onclick="toggleMobileList()">
-      📋 Показать аудитории этажа списком (<span id="roomCountBadge">0</span>)
-    </button>
-    <div class="results-list" id="resultsList"></div>
-  </div>
-
-  <div class="viewer">
-    <div class="info-banner">
-      <h2 id="detailTitle">Выберите аудиторию</h2>
-      <div class="info-details" id="detailMeta"></div>
-      <div class="info-hint" id="detailHint" style="display:none"></div>
+<!-- Панель редактора -->
+<div class="editor-panel" id="editorPanel">
+    <h3>Редактор кабинетов</h3>
+    <div class="editor-row">
+        <label>Этаж:</label>
+        <select id="editorFloorSelect" onchange="onEditorFloorChange()">
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+        </select>
+        <label>Номер:</label>
+        <input type="text" id="newRoomNumber" placeholder="напр. 230" style="width:90px">
+        <label>Название:</label>
+        <input type="text" id="newRoomTitle" placeholder="Аудитория 230" style="flex:1; min-width:140px">
+        <label>Тип:</label>
+        <select id="newRoomType">
+            <option value="room">Аудитория</option>
+            <option value="admin">Дирекция / Кафедра</option>
+        </select>
+        <label>Ориентир:</label>
+        <input type="text" id="newRoomHint" placeholder="напр. левое крыло" style="flex:1; min-width:140px">
+        <button class="btn btn-primary" onclick="addRoomFromForm()">➕ Добавить</button>
     </div>
-
-    <div class="plan-header">
-      <span class="plan-title" id="planHeading">Поэтажная схема</span>
-      <div class="legend">
-        <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>Выбрано</span>
-        <span class="legend-item"><span class="legend-dot" style="background:#e0f2fe"></span>Аудитории</span>
-        <span class="legend-item"><span class="legend-dot" style="background:#fee2e2"></span>Дирекция / Кафедры</span>
-      </div>
+    <div class="editor-actions">
+        <button class="btn" onclick="downloadJson()">💾 Скачать data.json</button>
+        <button class="btn" onclick="document.getElementById('uploadJson').click()">📂 Загрузить data.json</button>
+        <input type="file" id="uploadJson" accept="application/json" style="display:none" onchange="uploadJson(event)">
+        <button class="btn btn-danger" onclick="resetEditorChanges()">↺ Сбросить локальные правки</button>
     </div>
-
-    <div class="plan-container" id="floorplan-wrapper"></div>
-  </div>
+    <div class="editor-note">
+        Перетаскивайте кабинеты мышью прямо на схеме, чтобы менять их расположение.
+        Клик по пустому месту на схеме — быстрый способ задать позицию новому кабинету
+        (после этого заполните поля выше и нажмите «Добавить»).
+        Правки сохраняются в браузере (localStorage). Чтобы применить их для всех,
+        скачайте <b>data.json</b> и замените файл в репозитории.
+    </div>
 </div>
 
-<div class="editor-modal" id="editorModal">
-  <div class="editor-box">
-    <div class="editor-top">
-      <strong>✏️ Редактор плана</strong>
-      <div class="toolbar" style="margin:0">
-        <select id="editorFloorSelect" class="btn" onchange="loadEditorFloor()">
-          <option value="1">1 этаж</option>
-          <option value="2" selected>2 этаж</option>
-          <option value="4">4 этаж</option>
-          <option value="5">5 этаж</option>
-          <option value="6">6 этаж</option>
-        </select>
-        <button class="btn" onclick="closeEditor()">Закрыть</button>
-        <button class="btn primary" onclick="saveEditor()">💾 Сохранить</button>
-      </div>
+<div class="layout">
+    <div class="sidebar-wrapper">
+        <button type="button" class="mobile-toggle-list" id="toggleListBtn" onclick="toggleMobileList()">
+            📋 Показать аудитории этажа списком (<span id="roomCountBadge">0</span>)
+        </button>
+        <div class="results-list" id="resultsList"></div>
     </div>
 
-    <div class="editor-canvas-wrap">
-      <svg id="editorSvg" viewBox="0 0 560 560" preserveAspectRatio="xMidYMid meet"></svg>
-    </div>
-    <div class="editor-hint">Зажмите и потяните мышью/пальцем, чтобы нарисовать прямоугольник. Кликните по фигуре, чтобы выбрать и изменить параметры.</div>
+    <div class="viewer">
+        <div class="info-banner">
+            <h2 id="detailTitle">Выберите аудиторию</h2>
+            <div class="info-details" id="detailMeta"></div>
+            <div class="info-hint" id="detailHint" style="display: none;"></div>
+        </div>
 
-    <div class="editor-panel">
-      <label>Номер<input id="edNumber" type="text" placeholder="например 201"></label>
-      <label>Название<input id="edTitle" type="text" placeholder="Аудитория 201"></label>
-      <label>Тип
-        <select id="edType">
-          <option value="room">Аудитория</option>
-          <option value="admin">Дирекция / Кафедра</option>
-          <option value="service">Служебное</option>
-        </select>
-      </label>
-      <label>Подсказка<input id="edHint" type="text" placeholder="Ориентир"></label>
-    </div>
+        <div class="plan-header">
+            <span class="plan-title" id="planHeading">Поэтажная схема</span>
+            <div class="legend">
+                <span class="legend-item"><span class="legend-dot" style="background: #22c55e;"></span>Выбрано</span>
+                <span class="legend-item"><span class="legend-dot" style="background: #e0f2fe;"></span>Аудитории</span>
+                <span class="legend-item"><span class="legend-dot" style="background: #fee2e2;"></span>Дирекция / Кафедры</span>
+            </div>
+        </div>
 
-    <div class="toolbar" style="margin-top:10px">
-      <button class="btn primary" onclick="applyEditorChanges()">Применить изменения</button>
-      <button class="btn danger" onclick="deleteSelected()">Удалить выбранное</button>
-      <button class="btn" onclick="clearFloorRects()">Очистить этаж</button>
+        <div class="plan-container" id="floorplan-wrapper"></div>
     </div>
-  </div>
 </div>
 
 <script>
-/* ==================== ДАННЫЕ ==================== */
-let BUILDING_ADDRESS = "г. Абакан, пр-т Ленина, 92/1";
-let customRoomsInfo = {};
-let roomsData = [];
-let selectedRoom = null;
-let activeFloorFilter = 2;
+    // ===== Данные =====
+    let BUILDING_ADDRESS = "г. Абакан, пр-т Ленина, 92/1";
+    let customRoomsInfo = {};
+    let roomsData = [];
+    let selectedRoom = null;
+    let activeFloorFilter = 2;
+    let editorMode = false;
+    let pendingNewPos = null; // {floor, x, y} — куда кликнули в редакторе
 
-/* ---------- ВСТРОЕННЫЕ СХЕМЫ ---------- */
-const defaultFloorPlansSVG = {
-  1: `<svg viewBox="0 0 560 560">
-    <rect x="20" y="20" width="520" height="520" class="svg-wall" rx="6"/>
-    <rect x="205" y="40" width="28" height="500" class="svg-corridor"/>
-    <rect x="205" y="390" width="310" height="26" class="svg-corridor"/>
-    <rect x="60" y="440" width="460" height="22" class="svg-corridor"/>
+    const LS_KEY = 'krykva_rooms_edits_v1';
 
-    <rect x="240" y="55" width="80" height="55" class="svg-service"/>
-    <text x="280" y="86" class="svg-sublabel">лестница</text>
-    <rect x="325" y="115" width="22" height="55" class="svg-service"/>
-    <text x="336" y="147" class="svg-sublabel">лифт</text>
+    // ===== Векторные схемы этажей (подписи названий теперь динамические) =====
+    const floorPlansSVG = {
+        2: `
+            <svg viewBox="0 0 560 520">
+                <rect x="40" y="10" width="380" height="360" class="svg-wall" rx="6"/>
+                <rect x="40" y="340" width="490" height="170" class="svg-wall" rx="6"/>
 
-    <rect x="45" y="85" width="150" height="270" class="svg-room-admin"/>
-    <text x="120" y="220" class="svg-label">🍴</text>
-    <text x="120" y="245" class="svg-sublabel">Столовая</text>
+                <rect x="175" y="25" width="22" height="335" class="svg-corridor"/>
+                <rect x="175" y="335" width="340" height="28" class="svg-corridor"/>
 
-    <g onclick="selectRoomByNumber('110')">
-      <rect id="svg_110" x="248" y="115" width="75" height="230" class="svg-room"/>
-      <text x="285" y="235" class="svg-label">110</text>
-      <text x="285" y="255" class="svg-sublabel">Конференц-зал</text>
-    </g>
+                <rect x="180" y="15" width="115" height="55" class="svg-service"/>
+                <text x="237" y="42" class="svg-sublabel">Лестница / Лифт</text>
 
-    <rect x="45" y="365" width="150" height="45" class="svg-service"/>
-    <text x="120" y="392" class="svg-sublabel">лестница</text>
+                <g onclick="selectRoomByNumber('225')">
+                    <rect id="svg_225" x="48" y="18" width="122" height="55" class="svg-room-admin"/>
+                    <text x="109" y="38" class="svg-label">225</text>
+                </g>
+                <g onclick="selectRoomByNumber('223')">
+                    <rect id="svg_223" x="48" y="76" width="122" height="55" class="svg-room-admin"/>
+                    <text x="109" y="96" class="svg-label">223</text>
+                </g>
+                <g onclick="selectRoomByNumber('221')">
+                    <rect id="svg_221" x="48" y="134" width="122" height="115" class="svg-room"/>
+                    <text x="109" y="191" class="svg-label">221</text>
+                </g>
+                <g onclick="selectRoomByNumber('219')">
+                    <rect id="svg_219" x="48" y="252" width="122" height="52" class="svg-room-admin"/>
+                    <text x="109" y="270" class="svg-label">219</text>
+                </g>
 
-    <rect x="248" y="365" width="75" height="60" class="svg-service"/>
-    <text x="285" y="399" class="svg-sublabel">🚻</text>
-    <rect x="328" y="365" width="70" height="60" class="svg-service"/>
-    <text x="363" y="399" class="svg-sublabel">гардероб</text>
-    <rect x="403" y="365" width="70" height="60" class="svg-service"/>
-    <text x="438" y="399" class="svg-sublabel">гардероб</text>
-    <rect x="478" y="365" width="55" height="60" class="svg-service"/>
-    <text x="505" y="399" class="svg-sublabel">гардероб</text>
+                <rect x="48" y="307" width="122" height="38" class="svg-service"/>
+                <text x="109" y="326" class="svg-sublabel">Лестница</text>
+                <g onclick="selectRoomByNumber('209')">
+                    <rect id="svg_209" x="48" y="348" width="110" height="72" class="svg-room-admin"/>
+                    <rect id="svg_211" x="48" y="348" width="110" height="72" fill="transparent" pointer-events="none"/>
+                    <rect id="svg_213" x="48" y="348" width="110" height="72" fill="transparent" pointer-events="none"/>
+                    <text x="103" y="376" class="svg-label">209, 211, 213</text>
+                </g>
 
-    <g onclick="selectRoomByNumber('111')">
-      <rect id="svg_111" x="45" y="415" width="155" height="30" class="svg-room-admin"/>
-      <text x="122" y="431" class="svg-label">111</text>
-      <text x="122" y="442" class="svg-sublabel">Библиотека</text>
-    </g>
+                <g onclick="selectRoomByNumber('216')">
+                    <rect id="svg_216" x="202" y="74" width="93" height="65" class="svg-room-admin"/>
+                    <text x="248" y="98" class="svg-label">216</text>
+                </g>
+                <g onclick="selectRoomByNumber('214')">
+                    <rect id="svg_214" x="202" y="142" width="93" height="45" class="svg-room-admin"/>
+                    <text x="248" y="158" class="svg-label">214</text>
+                </g>
+                <g onclick="selectRoomByNumber('210')">
+                    <rect id="svg_210" x="202" y="190" width="93" height="65" class="svg-room-admin"/>
+                    <rect id="svg_212" x="202" y="190" width="93" height="65" fill="transparent" pointer-events="none"/>
+                    <text x="248" y="214" class="svg-label">210, 212</text>
+                </g>
 
-    <g onclick="selectRoomByNumber('107')">
-      <rect id="svg_107" x="45" y="470" width="160" height="55" class="svg-room"/>
-      <text x="125" y="494" class="svg-label">107</text>
-      <text x="125" y="510" class="svg-sublabel">Читальный зал</text>
-    </g>
-    <g onclick="selectRoomByNumber('107a')">
-      <rect id="svg_107a" x="210" y="470" width="160" height="55" class="svg-room"/>
-      <text x="290" y="494" class="svg-label">107</text>
-      <text x="290" y="510" class="svg-sublabel">Читальный зал</text>
-    </g>
+                <rect x="202" y="265" width="75" height="68" class="svg-service"/>
+                <text x="239" y="299" class="svg-sublabel">Санузел</text>
 
-    <rect x="375" y="470" width="110" height="55" class="svg-service"/>
-    <text x="430" y="500" class="svg-sublabel">лифт</text>
-  </svg>`,
-  2: `<svg viewBox="0 0 560 520">
-    <rect x="40" y="10" width="380" height="360" class="svg-wall" rx="6"/>
-    <rect x="40" y="340" width="490" height="170" class="svg-wall" rx="6"/>
-    <rect x="175" y="25" width="22" height="335" class="svg-corridor"/>
-    <rect x="175" y="335" width="340" height="28" class="svg-corridor"/>
-    <rect x="180" y="15" width="115" height="55" class="svg-service"/>
-    <text x="237" y="42" class="svg-sublabel">Лестница / Лифт</text>
-    <g onclick="selectRoomByNumber('225')"><rect id="svg_225" x="48" y="18" width="122" height="55" class="svg-room-admin"/><text x="109" y="38" class="svg-label">225</text></g>
-    <g onclick="selectRoomByNumber('223')"><rect id="svg_223" x="48" y="76" width="122" height="55" class="svg-room-admin"/><text x="109" y="96" class="svg-label">223</text></g>
-    <g onclick="selectRoomByNumber('221')"><rect id="svg_221" x="48" y="134" width="122" height="115" class="svg-room"/><text x="109" y="191" class="svg-label">221</text></g>
-    <g onclick="selectRoomByNumber('219')"><rect id="svg_219" x="48" y="252" width="122" height="52" class="svg-room-admin"/><text x="109" y="270" class="svg-label">219</text></g>
-    <rect x="48" y="307" width="122" height="38" class="svg-service"/><text x="109" y="326" class="svg-sublabel">Лестница</text>
-    <g onclick="selectRoomByNumber('209')"><rect id="svg_209" x="48" y="348" width="110" height="72" class="svg-room-admin"/><text x="103" y="376" class="svg-label">209, 211, 213</text></g>
-    <g onclick="selectRoomByNumber('201')"><rect id="svg_201" x="48" y="425" width="100" height="76" class="svg-room"/><text x="98" y="463" class="svg-label">201</text></g>
-    <g onclick="selectRoomByNumber('216')"><rect id="svg_216" x="202" y="74" width="93" height="65" class="svg-room-admin"/><text x="248" y="98" class="svg-label">216</text></g>
-    <g onclick="selectRoomByNumber('214')"><rect id="svg_214" x="202" y="142" width="93" height="45" class="svg-room-admin"/><text x="248" y="158" class="svg-label">214</text></g>
-    <g onclick="selectRoomByNumber('210')"><rect id="svg_210" x="202" y="190" width="93" height="65" class="svg-room-admin"/><text x="248" y="214" class="svg-label">210, 212</text></g>
-    <rect x="202" y="265" width="75" height="68" class="svg-service"/><text x="239" y="299" class="svg-sublabel">Санузел</text>
-    <g onclick="selectRoomByNumber('206')"><rect id="svg_206" x="280" y="265" width="78" height="68" class="svg-room"/><text x="319" y="299" class="svg-label">206</text></g>
-    <g onclick="selectRoomByNumber('204')"><rect id="svg_204" x="361" y="265" width="78" height="68" class="svg-room"/><text x="400" y="299" class="svg-label">204</text></g>
-    <g onclick="selectRoomByNumber('202')"><rect id="svg_202" x="442" y="265" width="78" height="68" class="svg-room"/><text x="481" y="299" class="svg-label">202</text></g>
-    <g onclick="selectRoomByNumber('207')"><rect id="svg_207" x="155" y="425" width="82" height="76" class="svg-room"/><text x="196" y="463" class="svg-label">207</text></g>
-    <g onclick="selectRoomByNumber('205')"><rect id="svg_205" x="240" y="425" width="82" height="76" class="svg-room"/><text x="281" y="463" class="svg-label">205</text></g>
-    <g onclick="selectRoomByNumber('203')"><rect id="svg_203" x="325" y="425" width="82" height="76" class="svg-room"/><text x="366" y="463" class="svg-label">203</text></g>
-    <rect x="410" y="425" width="110" height="76" class="svg-service"/><text x="465" y="463" class="svg-sublabel">Переход в Мед. ин-т</text>
-  </svg>`,
-  4: `<svg viewBox="0 0 560 520">
-    <rect x="40" y="10" width="380" height="360" class="svg-wall" rx="6"/>
-    <rect x="40" y="340" width="490" height="170" class="svg-wall" rx="6"/>
-    <rect x="175" y="25" width="22" height="335" class="svg-corridor"/>
-    <rect x="175" y="335" width="340" height="28" class="svg-corridor"/>
-    <rect x="180" y="15" width="115" height="55" class="svg-service"/>
-    <text x="237" y="42" class="svg-sublabel">Лестница / Лифт</text>
-    <g onclick="selectRoomByNumber('423')"><rect id="svg_423" x="48" y="18" width="122" height="165" class="svg-room"/><text x="109" y="100" class="svg-label">423</text></g>
-    <g onclick="selectRoomByNumber('421')"><rect id="svg_421" x="48" y="186" width="122" height="63" class="svg-room"/><text x="109" y="208" class="svg-label">421</text></g>
-    <g onclick="selectRoomByNumber('417')"><rect id="svg_417" x="48" y="252" width="122" height="52" class="svg-room-admin"/><text x="109" y="270" class="svg-label">417</text></g>
-    <rect x="48" y="307" width="122" height="38" class="svg-service"/><text x="109" y="326" class="svg-sublabel">Лестница</text>
-    <g onclick="selectRoomByNumber('409')"><rect id="svg_409" x="48" y="348" width="110" height="72" class="svg-room-admin"/><text x="103" y="376" class="svg-label">409, 411, 413</text></g>
-    <g onclick="selectRoomByNumber('408')"><rect id="svg_408" x="48" y="425" width="100" height="76" class="svg-room"/><text x="98" y="463" class="svg-label">408</text></g>
-    <g onclick="selectRoomByNumber('416')"><rect id="svg_416" x="202" y="74" width="93" height="65" class="svg-room"/><text x="248" y="98" class="svg-label">416</text></g>
-    <g onclick="selectRoomByNumber('414')"><rect id="svg_414" x="202" y="142" width="93" height="55" class="svg-room"/><text x="248" y="162" class="svg-label">414</text></g>
-    <g onclick="selectRoomByNumber('410')"><rect id="svg_410" x="202" y="200" width="93" height="55" class="svg-room"/><text x="248" y="220" class="svg-label">410</text></g>
-    <rect x="202" y="265" width="75" height="68" class="svg-service"/><text x="239" y="299" class="svg-sublabel">Санузел</text>
-    <g onclick="selectRoomByNumber('406')"><rect id="svg_406" x="280" y="265" width="78" height="68" class="svg-room"/><text x="319" y="299" class="svg-label">406</text></g>
-    <g onclick="selectRoomByNumber('404')"><rect id="svg_404" x="361" y="265" width="78" height="68" class="svg-room"/><text x="400" y="299" class="svg-label">404</text></g>
-    <g onclick="selectRoomByNumber('402')"><rect id="svg_402" x="442" y="265" width="78" height="68" class="svg-room"/><text x="481" y="299" class="svg-label">402</text></g>
-    <g onclick="selectRoomByNumber('407')"><rect id="svg_407" x="155" y="425" width="80" height="76" class="svg-room"/><text x="195" y="463" class="svg-label">407</text></g>
-    <g onclick="selectRoomByNumber('405')"><rect id="svg_405" x="238" y="425" width="80" height="76" class="svg-room"/><text x="278" y="463" class="svg-label">405</text></g>
-    <g onclick="selectRoomByNumber('403')"><rect id="svg_403" x="321" y="425" width="80" height="76" class="svg-room"/><text x="361" y="463" class="svg-label">403</text></g>
-    <g onclick="selectRoomByNumber('401')"><rect id="svg_401" x="404" y="425" width="46" height="76" class="svg-room-admin"/><text x="427" y="463" class="svg-label">401</text></g>
-    <rect x="453" y="425" width="67" height="76" class="svg-service"/><text x="486" y="463" class="svg-sublabel">Мед. ин-т</text>
-  </svg>`
-};
+                <g onclick="selectRoomByNumber('206')">
+                    <rect id="svg_206" x="280" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="319" y="299" class="svg-label">206</text>
+                </g>
+                <g onclick="selectRoomByNumber('204')">
+                    <rect id="svg_204" x="361" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="400" y="299" class="svg-label">204</text>
+                </g>
+                <g onclick="selectRoomByNumber('202')">
+                    <rect id="svg_202" x="442" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="481" y="299" class="svg-label">202</text>
+                </g>
 
-function buildUpperFloorSVG(floor){
-  const f = floor*100;
-  return `<svg viewBox="0 0 560 520">
-    <rect x="40" y="10" width="380" height="360" class="svg-wall" rx="6"/>
-    <rect x="40" y="340" width="490" height="170" class="svg-wall" rx="6"/>
-    <rect x="175" y="25" width="22" height="335" class="svg-corridor"/>
-    <rect x="175" y="335" width="340" height="28" class="svg-corridor"/>
-    <rect x="180" y="15" width="115" height="55" class="svg-service"/>
-    <text x="237" y="42" class="svg-sublabel">Лестница / Лифт</text>
-    <g onclick="selectRoomByNumber('${f+23}')"><rect id="svg_${f+23}" x="48" y="18" width="122" height="54" class="svg-room"/><text x="109" y="45" class="svg-label">${f+23}</text></g>
-    <g onclick="selectRoomByNumber('${f+21}')"><rect id="svg_${f+21}" x="48" y="75" width="122" height="54" class="svg-room"/><text x="109" y="102" class="svg-label">${f+21}</text></g>
-    <g onclick="selectRoomByNumber('${f+19}')"><rect id="svg_${f+19}" x="48" y="132" width="122" height="54" class="svg-room"/><text x="109" y="159" class="svg-label">${f+19}</text></g>
-    <g onclick="selectRoomByNumber('${f+17}')"><rect id="svg_${f+17}" x="48" y="189" width="122" height="54" class="svg-room"/><text x="109" y="216" class="svg-label">${f+17}</text></g>
-    <g onclick="selectRoomByNumber('${f+15}')"><rect id="svg_${f+15}" x="48" y="246" width="122" height="54" class="svg-room"/><text x="109" y="273" class="svg-label">${f+15}</text></g>
-    <rect x="48" y="303" width="122" height="40" class="svg-service"/><text x="109" y="323" class="svg-sublabel">Лестница</text>
-    <g onclick="selectRoomByNumber('${f+13}')"><rect id="svg_${f+13}" x="48" y="346" width="110" height="48" class="svg-room"/><text x="103" y="370" class="svg-label">${f+13}</text></g>
-    <g onclick="selectRoomByNumber('${f+11}')"><rect id="svg_${f+11}" x="48" y="397" width="110" height="48" class="svg-room"/><text x="103" y="421" class="svg-label">${f+11}</text></g>
-    <g onclick="selectRoomByNumber('${f+8}')"><rect id="svg_${f+8}" x="48" y="448" width="100" height="52" class="svg-room"/><text x="98" y="474" class="svg-label">${f+8}</text></g>
-    <g onclick="selectRoomByNumber('${f+22}')"><rect id="svg_${f+22}" x="202" y="74" width="93" height="34" class="svg-room"/><text x="248" y="91" class="svg-label">${f+22}</text></g>
-    <g onclick="selectRoomByNumber('${f+20}')"><rect id="svg_${f+20}" x="202" y="110" width="93" height="34" class="svg-room"/><text x="248" y="127" class="svg-label">${f+20}</text></g>
-    <g onclick="selectRoomByNumber('${f+18}')"><rect id="svg_${f+18}" x="202" y="146" width="93" height="34" class="svg-room"/><text x="248" y="163" class="svg-label">${f+18}</text></g>
-    <g onclick="selectRoomByNumber('${f+16}')"><rect id="svg_${f+16}" x="202" y="182" width="93" height="34" class="svg-room"/><text x="248" y="199" class="svg-label">${f+16}</text></g>
-    <g onclick="selectRoomByNumber('${f+14}')"><rect id="svg_${f+14}" x="202" y="218" width="45" height="38" class="svg-room"/><text x="224" y="237" class="svg-label">${f+14}</text></g>
-    <g onclick="selectRoomByNumber('${f+12}')"><rect id="svg_${f+12}" x="250" y="218" width="45" height="38" class="svg-room"/><text x="272" y="237" class="svg-label">${f+12}</text></g>
-    <rect x="202" y="265" width="54" height="68" class="svg-service"/><text x="229" y="299" class="svg-sublabel">С/У</text>
-    <g onclick="selectRoomByNumber('${f+8}')"><rect id="svg_${f+8}" x="259" y="265" width="63" height="68" class="svg-room"/><text x="290" y="299" class="svg-label">${f+8}</text></g>
-    <g onclick="selectRoomByNumber('${f+6}')"><rect id="svg_${f+6}" x="325" y="265" width="63" height="68" class="svg-room"/><text x="356" y="299" class="svg-label">${f+6}</text></g>
-    <g onclick="selectRoomByNumber('${f+4}')"><rect id="svg_${f+4}" x="391" y="265" width="63" height="68" class="svg-room"/><text x="422" y="299" class="svg-label">${f+4}</text></g>
-    <g onclick="selectRoomByNumber('${f+2}')"><rect id="svg_${f+2}" x="457" y="265" width="63" height="68" class="svg-room"/><text x="488" y="299" class="svg-label">${f+2}</text></g>
-    <g onclick="selectRoomByNumber('${f+7}')"><rect id="svg_${f+7}" x="162" y="425" width="86" height="76" class="svg-room"/><text x="205" y="463" class="svg-label">${f+7}</text></g>
-    <g onclick="selectRoomByNumber('${f+5}')"><rect id="svg_${f+5}" x="251" y="425" width="86" height="76" class="svg-room"/><text x="294" y="463" class="svg-label">${f+5}</text></g>
-    <g onclick="selectRoomByNumber('${f+3}')"><rect id="svg_${f+3}" x="340" y="425" width="86" height="76" class="svg-room"/><text x="383" y="463" class="svg-label">${f+3}</text></g>
-    <g onclick="selectRoomByNumber('${f+1}')"><rect id="svg_${f+1}" x="429" y="425" width="91" height="76" class="svg-room"/><text x="474" y="463" class="svg-label">${f+1}</text></g>
-  </svg>`;
-}
-defaultFloorPlansSVG[5] = buildUpperFloorSVG(5);
-defaultFloorPlansSVG[6] = buildUpperFloorSVG(6);
+                <g onclick="selectRoomByNumber('207')">
+                    <rect id="svg_207" x="155" y="425" width="82" height="76" class="svg-room"/>
+                    <text x="196" y="463" class="svg-label">207</text>
+                </g>
+                <g onclick="selectRoomByNumber('205')">
+                    <rect id="svg_205" x="240" y="425" width="82" height="76" class="svg-room"/>
+                    <text x="281" y="463" class="svg-label">205</text>
+                </g>
+                <g onclick="selectRoomByNumber('203')">
+                    <rect id="svg_203" x="325" y="425" width="82" height="76" class="svg-room"/>
+                    <text x="366" y="463" class="svg-label">203</text>
+                </g>
+                <rect x="410" y="425" width="110" height="76" class="svg-service"/>
+                <text x="465" y="463" class="svg-sublabel">Переход в Мед. ин-т</text>
+            </svg>
+        `,
+        4: `
+            <svg viewBox="0 0 560 520">
+                <rect x="40" y="10" width="380" height="360" class="svg-wall" rx="6"/>
+                <rect x="40" y="340" width="490" height="170" class="svg-wall" rx="6"/>
 
-/* ---------- РЕДАКТОР: состояние ---------- */
-let editorFloor = 2;
-let editorRects = [];      // {id, number, title, type, hint, x, y, w, h}
-let editorSelected = -1;
-let editorDragging = null; // {mode:'create'|'move', startX,startY, orig}
-let customPlans = {};      // floor -> [{...}]
+                <rect x="175" y="25" width="22" height="335" class="svg-corridor"/>
+                <rect x="175" y="335" width="340" height="28" class="svg-corridor"/>
 
-/* ---------- УТИЛИТЫ ---------- */
-const $ = id => document.getElementById(id);
+                <rect x="180" y="15" width="115" height="55" class="svg-service"/>
+                <text x="237" y="42" class="svg-sublabel">Лестница / Лифт</text>
 
-function loadPlansFromStorage(){
-  try{
-    const raw = localStorage.getItem('hgu_plans');
-    if(raw) customPlans = JSON.parse(raw) || {};
-  }catch(e){ customPlans = {}; }
-}
-function savePlansToStorage(){
-  try{ localStorage.setItem('hgu_plans', JSON.stringify(customPlans)); }catch(e){}
-}
+                <g onclick="selectRoomByNumber('423')">
+                    <rect id="svg_423" x="48" y="18" width="122" height="165" class="svg-room"/>
+                    <text x="109" y="100" class="svg-label">423</text>
+                </g>
+                <g onclick="selectRoomByNumber('421')">
+                    <rect id="svg_421" x="48" y="186" width="122" height="63" class="svg-room"/>
+                    <text x="109" y="208" class="svg-label">421</text>
+                </g>
+                <g onclick="selectRoomByNumber('417')">
+                    <rect id="svg_417" x="48" y="252" width="122" height="52" class="svg-room-admin"/>
+                    <text x="109" y="270" class="svg-label">417</text>
+                </g>
+                <rect x="48" y="307" width="122" height="38" class="svg-service"/>
+                <text x="109" y="326" class="svg-sublabel">Лестница</text>
+                <g onclick="selectRoomByNumber('409')">
+                    <rect id="svg_409" x="48" y="348" width="110" height="72" class="svg-room-admin"/>
+                    <rect id="svg_411" x="48" y="348" width="110" height="72" fill="transparent" pointer-events="none"/>
+                    <rect id="svg_413" x="48" y="348" width="110" height="72" fill="transparent" pointer-events="none"/>
+                    <text x="103" y="376" class="svg-label">409, 411, 413</text>
+                </g>
 
-function svgPoint(svg, evt){
-  const pt = svg.createSVGPoint();
-  const src = evt.touches ? evt.touches[0] : evt;
-  pt.x = src.clientX; pt.y = src.clientY;
-  const ctm = svg.getScreenCTM().inverse();
-  const p = pt.matrixTransform(ctm);
-  return {x: Math.round(p.x), y: Math.round(p.y)};
-}
+                <g onclick="selectRoomByNumber('416')">
+                    <rect id="svg_416" x="202" y="74" width="93" height="65" class="svg-room"/>
+                    <text x="248" y="98" class="svg-label">416</text>
+                </g>
+                <g onclick="selectRoomByNumber('414')">
+                    <rect id="svg_414" x="202" y="142" width="93" height="55" class="svg-room"/>
+                    <text x="248" y="162" class="svg-label">414</text>
+                </g>
+                <g onclick="selectRoomByNumber('410')">
+                    <rect id="svg_410" x="202" y="200" width="93" height="55" class="svg-room"/>
+                    <text x="248" y="220" class="svg-label">410</text>
+                </g>
 
-/* ---------- ЛОГИКА НАВИГАТОРА ---------- */
-function updateFloorButtons(floor){
-  activeFloorFilter = floor;
-  document.querySelectorAll('.filter-btn').forEach(btn=>{
-    btn.classList.toggle('active', Number(btn.dataset.floor) === Number(floor));
-  });
-}
-function switchFloorDirectly(floor){
-  updateFloorButtons(floor);
-  const first = roomsData.find(r=>r.floor===floor);
-  if(first) selectRoom(first);
-}
+                <rect x="202" y="265" width="75" height="68" class="svg-service"/>
+                <text x="239" y="299" class="svg-sublabel">Санузел</text>
 
-function getFilteredRooms(ignoreFloor=false){
-  const q = $('searchInput').value.toLowerCase().trim();
-  return roomsData.filter(room=>{
-    const mf = ignoreFloor || room.floor === activeFloorFilter;
-    const mq = !q || room.number.toLowerCase().includes(q) || room.title.toLowerCase().includes(q) || room.tags.some(t=>t.includes(q));
-    return mf && mq;
-  });
-}
+                <g onclick="selectRoomByNumber('406')">
+                    <rect id="svg_406" x="280" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="319" y="299" class="svg-label">406</text>
+                </g>
+                <g onclick="selectRoomByNumber('404')">
+                    <rect id="svg_404" x="361" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="400" y="299" class="svg-label">404</text>
+                </g>
+                <g onclick="selectRoomByNumber('402')">
+                    <rect id="svg_402" x="442" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="481" y="299" class="svg-label">402</text>
+                </g>
 
-function renderDropdown(rooms){
-  const dd = $('searchDropdown');
-  const q = $('searchInput').value.trim();
-  if(!q){ dd.classList.remove('open'); return; }
-  dd.innerHTML = '';
-  if(rooms.length===0){
-    dd.innerHTML = '<div style="padding:14px;text-align:center;color:#64748b;font-size:.9rem;">Ничего не найдено</div>';
-  } else {
-    rooms.slice(0,15).forEach(room=>{
-      const item = document.createElement('div');
-      item.className='dropdown-item';
-      item.onclick=()=>{ selectRoom(room); dd.classList.remove('open'); $('searchInput').blur(); };
-      item.innerHTML = `<div class="dropdown-left"><span class="dropdown-num">Ауд. ${room.number}</span><span class="dropdown-title">${room.title}</span></div><span class="dropdown-floor">${room.floor} этаж</span>`;
-      dd.appendChild(item);
-    });
-  }
-  dd.classList.add('open');
-}
+                <g onclick="selectRoomByNumber('407')">
+                    <rect id="svg_407" x="155" y="425" width="80" height="76" class="svg-room"/>
+                    <text x="195" y="463" class="svg-label">407</text>
+                </g>
+                <g onclick="selectRoomByNumber('405')">
+                    <rect id="svg_405" x="238" y="425" width="80" height="76" class="svg-room"/>
+                    <text x="278" y="463" class="svg-label">405</text>
+                </g>
+                <g onclick="selectRoomByNumber('403')">
+                    <rect id="svg_403" x="321" y="425" width="80" height="76" class="svg-room"/>
+                    <text x="361" y="463" class="svg-label">403</text>
+                </g>
+                <g onclick="selectRoomByNumber('401')">
+                    <rect id="svg_401" x="404" y="425" width="46" height="76" class="svg-room-admin"/>
+                    <text x="427" y="463" class="svg-label">401</text>
+                </g>
+                <rect x="453" y="425" width="67" height="76" class="svg-service"/>
+                <text x="486" y="463" class="svg-sublabel">Мед. ин-т</text>
+            </svg>
+        `
+    };
 
-function renderList(rooms){
-  const listEl = $('resultsList');
-  const badge = $('roomCountBadge');
-  if(badge) badge.textContent = rooms.length;
-  listEl.innerHTML='';
-  if(rooms.length===0){ listEl.innerHTML='<div style="padding:20px;text-align:center;color:#64748b;">Аудитории не найдены</div>'; return; }
-  rooms.forEach(room=>{
-    const card = document.createElement('div');
-    card.className = 'room-card' + (selectedRoom && selectedRoom.number===room.number ? ' active' : '');
-    card.onclick=()=>{ selectRoom(room); $('resultsList').classList.remove('expanded'); $('toggleListBtn').innerHTML=`📋 Показать аудитории этажа списком (<span id="roomCountBadge">${rooms.length}</span>)`; };
-    card.innerHTML = `<div class="room-header"><span class="room-number">Ауд. ${room.number}</span><span class="room-badge">${room.floor} этаж</span></div><div class="room-title">${room.title}</div><div class="room-meta">${BUILDING_ADDRESS}</div>`;
-    listEl.appendChild(card);
-  });
-}
+    function buildUpperFloorSVG(floor) {
+        const f = floor * 100;
+        return `
+            <svg viewBox="0 0 560 520">
+                <rect x="40" y="10" width="380" height="360" class="svg-wall" rx="6"/>
+                <rect x="40" y="340" width="490" height="170" class="svg-wall" rx="6"/>
 
-function applyDynamicSvgLabels(){
-  const wrapper = $('floorplan-wrapper');
-  if(!wrapper) return;
-  const svg = wrapper.querySelector('svg');
-  if(!svg) return;
-  svg.querySelectorAll('rect[id^="svg_"]').forEach(rect=>{
-    const number = rect.id.replace('svg_','');
-    const room = roomsData.find(r=>r.number===number);
-    if(!room) return;
-    const g = rect.closest('g');
-    if(!g) return;
-    const old = g.querySelector('.svg-sublabel');
-    if(old) old.remove();
-    const x = Number(rect.getAttribute('x')) + Number(rect.getAttribute('width'))/2;
-    const y = Number(rect.getAttribute('y')) + Number(rect.getAttribute('height'))/2 + 14;
-    let label = room.title || '';
-    if(label.length>24) label = label.slice(0,22)+'…';
-    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
-    text.setAttribute('x',x); text.setAttribute('y',y); text.setAttribute('class','svg-sublabel');
-    text.textContent = label;
-    g.appendChild(text);
-  });
-}
+                <rect x="175" y="25" width="22" height="335" class="svg-corridor"/>
+                <rect x="175" y="335" width="340" height="28" class="svg-corridor"/>
 
-function buildSvgFromCustom(floor){
-  const rects = customPlans[floor];
-  if(!rects) return null;
-  let out = `<svg viewBox="0 0 560 560">`;
-  rects.forEach((r,i)=>{
-    const cls = r.type==='admin' ? 'svg-room-admin' : (r.type==='service' ? 'svg-room-service' : 'svg-room');
-    out += `<g onclick="selectRoomByNumber('${r.number}')">`;
-    out += `<rect id="svg_${r.number}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" class="${cls}"/>`;
-    out += `<text x="${r.x + r.w/2}" y="${r.y + r.h/2 - 6}" class="svg-label">${r.number}</text>`;
-    out += `</g>`;
-  });
-  out += `</svg>`;
-  return out;
-}
+                <rect x="180" y="15" width="115" height="55" class="svg-service"/>
+                <text x="237" y="42" class="svg-sublabel">Лестница / Лифт</text>
 
-function selectRoom(room){
-  selectedRoom = room;
-  updateFloorButtons(room.floor);
-  renderList(getFilteredRooms(false));
-  $('detailTitle').textContent = `Аудитория №${room.number} — ${room.title}`;
-  $('detailMeta').innerHTML = `<span>🏢 <b>Корпус ХГУ</b> (${room.floor} этаж)</span><span>📍 ${BUILDING_ADDRESS}</span>`;
-  const hintEl = $('detailHint');
-  if(room.hint){ hintEl.style.display='block'; hintEl.textContent = `💡 Ориентир: ${room.hint}`; }
-  else hintEl.style.display='none';
+                <g onclick="selectRoomByNumber('${f+23}')">
+                    <rect id="svg_${f+23}" x="48" y="18" width="122" height="54" class="svg-room"/>
+                    <text x="109" y="45" class="svg-label">${f+23}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+21}')">
+                    <rect id="svg_${f+21}" x="48" y="75" width="122" height="54" class="svg-room"/>
+                    <text x="109" y="102" class="svg-label">${f+21}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+19}')">
+                    <rect id="svg_${f+19}" x="48" y="132" width="122" height="54" class="svg-room"/>
+                    <text x="109" y="159" class="svg-label">${f+19}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+17}')">
+                    <rect id="svg_${f+17}" x="48" y="189" width="122" height="54" class="svg-room"/>
+                    <text x="109" y="216" class="svg-label">${f+17}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+15}')">
+                    <rect id="svg_${f+15}" x="48" y="246" width="122" height="54" class="svg-room"/>
+                    <text x="109" y="273" class="svg-label">${f+15}</text>
+                </g>
+                <rect x="48" y="303" width="122" height="40" class="svg-service"/>
+                <text x="109" y="323" class="svg-sublabel">Лестница</text>
 
-  $('planHeading').textContent = `План ${room.floor}-го этажа`;
-  const wrapper = $('floorplan-wrapper');
-  const customSvg = buildSvgFromCustom(room.floor);
-  wrapper.innerHTML = customSvg || defaultFloorPlansSVG[room.floor] || '<p>Схема этажа отсутствует</p>';
-  applyDynamicSvgLabels();
+                <g onclick="selectRoomByNumber('${f+13}')">
+                    <rect id="svg_${f+13}" x="48" y="346" width="110" height="48" class="svg-room"/>
+                    <text x="103" y="370" class="svg-label">${f+13}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+11}')">
+                    <rect id="svg_${f+11}" x="48" y="397" width="110" height="48" class="svg-room"/>
+                    <text x="103" y="421" class="svg-label">${f+11}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+9}')">
+                    <rect id="svg_${f+9}" x="48" y="448" width="110" height="52" class="svg-room"/>
+                    <text x="103" y="474" class="svg-label">${f+9}</text>
+                </g>
 
-  const target = document.getElementById(`svg_${room.number}`);
-  if(target) target.classList.add('highlighted');
-  else {
-    const map = {"211":"svg_209","213":"svg_209","212":"svg_210","411":"svg_409","413":"svg_409"};
-    const fb = map[room.number];
-    if(fb && document.getElementById(fb)) document.getElementById(fb).classList.add('highlighted');
-  }
-}
+                <g onclick="selectRoomByNumber('${f+22}')">
+                    <rect id="svg_${f+22}" x="202" y="74" width="93" height="34" class="svg-room"/>
+                    <text x="248" y="91" class="svg-label">${f+22}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+20}')">
+                    <rect id="svg_${f+20}" x="202" y="110" width="93" height="34" class="svg-room"/>
+                    <text x="248" y="127" class="svg-label">${f+20}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+18}')">
+                    <rect id="svg_${f+18}" x="202" y="146" width="93" height="34" class="svg-room"/>
+                    <text x="248" y="163" class="svg-label">${f+18}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+16}')">
+                    <rect id="svg_${f+16}" x="202" y="182" width="93" height="34" class="svg-room"/>
+                    <text x="248" y="199" class="svg-label">${f+16}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+14}')">
+                    <rect id="svg_${f+14}" x="202" y="218" width="45" height="38" class="svg-room"/>
+                    <text x="224" y="237" class="svg-label">${f+14}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+12}')">
+                    <rect id="svg_${f+12}" x="250" y="218" width="45" height="38" class="svg-room"/>
+                    <text x="272" y="237" class="svg-label">${f+12}</text>
+                </g>
 
-function selectRoomByNumber(num){
-  const room = roomsData.find(r=>r.number===String(num));
-  if(room) selectRoom(room);
-}
-function clearSearch(){
-  $('searchInput').value='';
-  $('clearBtn').style.display='none';
-  $('searchDropdown').classList.remove('open');
-  renderList(getFilteredRooms(false));
-}
-function toggleMobileList(){
-  const list = $('resultsList'), btn = $('toggleListBtn');
-  const count = getFilteredRooms(false).length;
-  list.classList.toggle('expanded');
-  btn.innerHTML = list.classList.contains('expanded')
-    ? `🔼 Скрыть список (<span id="roomCountBadge">${count}</span>)`
-    : `📋 Показать аудитории этажа списком (<span id="roomCountBadge">${count}</span>)`;
-}
+                <rect x="202" y="265" width="54" height="68" class="svg-service"/>
+                <text x="229" y="299" class="svg-sublabel">С/У</text>
 
-/* ---------- РЕДАКТОР ---------- */
-function openEditor(){
-  $('editorModal').classList.add('open');
-  editorFloor = Number($('editorFloorSelect').value) || 2;
-  loadEditorFloor();
-}
-function closeEditor(){ $('editorModal').classList.remove('open'); }
+                <g onclick="selectRoomByNumber('${f+8}')">
+                    <rect id="svg_${f+8}" x="259" y="265" width="63" height="68" class="svg-room"/>
+                    <text x="290" y="299" class="svg-label">${f+8}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+6}')">
+                    <rect id="svg_${f+6}" x="325" y="265" width="63" height="68" class="svg-room"/>
+                    <text x="356" y="299" class="svg-label">${f+6}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+4}')">
+                    <rect id="svg_${f+4}" x="391" y="265" width="63" height="68" class="svg-room"/>
+                    <text x="422" y="299" class="svg-label">${f+4}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+2}')">
+                    <rect id="svg_${f+2}" x="457" y="265" width="63" height="68" class="svg-room"/>
+                    <text x="488" y="299" class="svg-label">${f+2}</text>
+                </g>
 
-function loadEditorFloor(){
-  editorFloor = Number($('editorFloorSelect').value) || 2;
-  editorRects = JSON.parse(JSON.stringify(customPlans[editorFloor] || []));
-  editorSelected = -1;
-  renderEditorSvg();
-}
-
-function renderEditorSvg(){
-  const svg = $('editorSvg');
-  let html = '';
-  // сетка
-  html += `<g class="editor-grid">`;
-  for(let x=0;x<=560;x+=40) html += `<line x1="${x}" y1="0" x2="${x}" y2="560"/>`;
-  for(let y=0;y<=560;y+=40) html += `<line x1="0" y1="${y}" x2="560" y2="${y}"/>`;
-  html += `</g>`;
-  editorRects.forEach((r,i)=>{
-    const cls = 'editor-rect ' + (r.type==='admin'?'admin ':'') + (r.type==='service'?'service ':'') + (editorSelected===i?'sel':'');
-    html += `<g data-idx="${i}">
-      <rect class="${cls}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" data-idx="${i}"/>
-      <text x="${r.x + r.w/2}" y="${r.y + r.h/2}">${r.number || ''}</text>
-    </g>`;
-  });
-  svg.innerHTML = html;
-  bindEditorEvents();
-}
-
-function bindEditorEvents(){
-  const svg = $('editorSvg');
-  svg.onmousedown = svg.ontouchstart = (e)=>{
-    e.preventDefault();
-    const p = svgPoint(svg, e);
-    const rectEl = e.target.closest('rect.editor-rect');
-    if(rectEl){
-      const idx = Number(rectEl.dataset.idx);
-      editorSelected = idx;
-      const r = editorRects[idx];
-      editorDragging = {mode:'move', startX:p.x, startY:p.y, orig:{...r}, idx};
-      fillEditorPanel();
-      renderEditorSvg();
-      // сохранить выделение после перерисовки
-      return;
+                <g onclick="selectRoomByNumber('${f+7}')">
+                    <rect id="svg_${f+7}" x="162" y="425" width="86" height="76" class="svg-room"/>
+                    <text x="205" y="463" class="svg-label">${f+7}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+5}')">
+                    <rect id="svg_${f+5}" x="251" y="425" width="86" height="76" class="svg-room"/>
+                    <text x="294" y="463" class="svg-label">${f+5}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+3}')">
+                    <rect id="svg_${f+3}" x="340" y="425" width="86" height="76" class="svg-room"/>
+                    <text x="383" y="463" class="svg-label">${f+3}</text>
+                </g>
+                <g onclick="selectRoomByNumber('${f+1}')">
+                    <rect id="svg_${f+1}" x="429" y="425" width="91" height="76" class="svg-room"/>
+                    <text x="474" y="463" class="svg-label">${f+1}</text>
+                </g>
+            </svg>
+        `;
     }
-    // начать создание нового
-    editorSelected = -1;
-    editorDragging = {mode:'create', startX:p.x, startY:p.y};
-    renderEditorSvg();
-  };
-  svg.onmousemove = svg.ontouchmove = (e)=>{
-    if(!editorDragging) return;
-    e.preventDefault();
-    const p = svgPoint(svg, e);
-    if(editorDragging.mode==='move'){
-      const r = editorRects[editorDragging.idx];
-      r.x = editorDragging.orig.x + (p.x - editorDragging.startX);
-      r.y = editorDragging.orig.y + (p.y - editorDragging.startY);
-    } else {
-      // временный прямоугольник
-      const x = Math.min(editorDragging.startX, p.x);
-      const y = Math.min(editorDragging.startY, p.y);
-      const w = Math.abs(p.x - editorDragging.startX);
-      const h = Math.abs(p.y - editorDragging.startY);
-      let temp = document.getElementById('editorTempRect');
-      if(!temp){
-        temp = document.createElementNS('http://www.w3.org/2000/svg','rect');
-        temp.id='editorTempRect';
-        temp.setAttribute('class','editor-rect');
-        temp.setAttribute('fill-opacity','0.5');
-        svg.appendChild(temp);
-      }
-      temp.setAttribute('x',x); temp.setAttribute('y',y);
-      temp.setAttribute('width',w); temp.setAttribute('height',h);
-    }
-  };
-  const finish = (e)=>{
-    if(!editorDragging) return;
-    const svg = $('editorSvg');
-    const p = svgPoint(svg, e.changedTouches ? e : e);
-    const drag = editorDragging;
-    editorDragging = null;
-    const temp = document.getElementById('editorTempRect');
-    if(temp) temp.remove();
 
-    if(drag.mode==='create'){
-      const x = Math.min(drag.startX, p.x);
-      const y = Math.min(drag.startY, p.y);
-      const w = Math.max(20, Math.abs(p.x - drag.startX));
-      const h = Math.max(20, Math.abs(p.y - drag.startY));
-      const idx = editorRects.length;
-      editorRects.push({number:`new${idx+1}`, title:'Новое помещение', type:'room', hint:'', x,y,w,h});
-      editorSelected = idx;
-      fillEditorPanel();
-    }
-    renderEditorSvg();
-  };
-  svg.onmouseup = svg.ontouchend = finish;
-  svg.onmouseleave = (e)=>{ if(editorDragging && editorDragging.mode!=='create'){ editorDragging=null; } };
-}
+    floorPlansSVG[5] = buildUpperFloorSVG(5);
+    floorPlansSVG[6] = buildUpperFloorSVG(6);
 
-function fillEditorPanel(){
-  const r = editorRects[editorSelected];
-  if(!r){ $('edNumber').value=''; $('edTitle').value=''; $('edType').value='room'; $('edHint').value=''; return; }
-  $('edNumber').value = r.number || '';
-  $('edTitle').value = r.title || '';
-  $('edType').value = r.type || 'room';
-  $('edHint').value = r.hint || '';
-}
-
-function applyEditorChanges(){
-  if(editorSelected<0 || !editorRects[editorSelected]){ alert('Выберите прямоугольник'); return; }
-  const r = editorRects[editorSelected];
-  r.number = $('edNumber').value.trim() || r.number;
-  r.title = $('edTitle').value.trim() || r.title;
-  r.type = $('edType').value;
-  r.hint = $('edHint').value.trim();
-  renderEditorSvg();
-}
-
-function deleteSelected(){
-  if(editorSelected<0) return;
-  editorRects.splice(editorSelected,1);
-  editorSelected = -1;
-  fillEditorPanel();
-  renderEditorSvg();
-}
-
-function clearFloorRects(){
-  if(!confirm('Очистить все прямоугольники этого этажа?')) return;
-  editorRects = [];
-  editorSelected = -1;
-  fillEditorPanel();
-  renderEditorSvg();
-}
-
-function saveEditor(){
-  customPlans[editorFloor] = JSON.parse(JSON.stringify(editorRects));
-  savePlansToStorage();
-  closeEditor();
-  // пересобрать комнаты и обновить отображение
-  rebuildRoomsData();
-  if(selectedRoom) selectRoom(selectedRoom);
-  else if(roomsData[0]) selectRoom(roomsData[0]);
-  alert('План сохранён в браузере.');
-}
-
-function exportPlan(){
-  const data = { customPlans, rooms: customRoomsInfo, address: BUILDING_ADDRESS };
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'hgu-plan.json'; a.click();
-  URL.revokeObjectURL(url);
-}
-
-function importPlan(evt){
-  const file = evt.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    try{
-      const data = JSON.parse(reader.result);
-      if(data.customPlans) customPlans = data.customPlans;
-      if(data.rooms) customRoomsInfo = data.rooms;
-      if(data.address) BUILDING_ADDRESS = data.address;
-      savePlansToStorage();
-      rebuildRoomsData();
-      updateFloorButtons(2);
-      selectRoom(roomsData.find(r=>r.number==='221') || roomsData[0]);
-      alert('Импорт выполнен.');
-    }catch(e){ alert('Ошибка импорта JSON'); }
-  };
-  reader.readAsText(file);
-  evt.target.value='';
-}
-
-function resetPlan(){
-  if(!confirm('Сбросить пользовательские планы к стандартным?')) return;
-  customPlans = {};
-  savePlansToStorage();
-  rebuildRoomsData();
-  updateFloorButtons(2);
-  selectRoom(roomsData.find(r=>r.number==='221') || roomsData[0]);
-}
-
-/* ---------- СБОРКА КОМНАТ ---------- */
-function rebuildRoomsData(){
-  roomsData = [];
-  function addRoom(num, floor, custom){
-    const strNum = String(num);
-    const c = custom || customRoomsInfo[strNum];
-    roomsData.push({
-      id:`room_${strNum}`,
-      number:strNum,
-      floor,
-      title: c ? c.title : `Учебная аудитория №${strNum}`,
-      type: c ? c.type : 'room',
-      hint: c ? c.hint : `Поднимитесь на ${floor} этаж.`,
-      tags: c ? [c.title.toLowerCase(), `${floor} этаж`] : [`${floor} этаж`, 'аудитория']
-    });
-  }
-
-  // 1 этаж: базовые из data.json + пользовательские из customPlans
-  ['110','111','107','107a'].forEach(n=>addRoom(n,1));
-  // 2 этаж
-  [221,225,223,219,209,211,213,216,214,210,212,207,205,203,206,204,202,201].forEach(n=>addRoom(n,2));
-  // 4-6
-  [4,5,6].forEach(fl=>{ for(let i=1;i<=23;i++) addRoom(fl*100+i, fl); });
-
-  // добавить пользовательские кабинеты из customPlans (если их нет в списке)
-  Object.keys(customPlans).forEach(fl=>{
-    const floor = Number(fl);
-    customPlans[fl].forEach(r=>{
-      if(!roomsData.find(x=>x.number===r.number)){
-        roomsData.push({
-          id:`room_${r.number}`, number:r.number, floor,
-          title:r.title || `Аудитория ${r.number}`,
-          type:r.type || 'room',
-          hint:r.hint || '',
-          tags:[(r.title||'').toLowerCase(), `${floor} этаж`]
+    // ===== Логика =====
+    function updateFloorButtons(floor) {
+        activeFloorFilter = floor;
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.toggle('active', Number(btn.dataset.floor) === Number(floor));
         });
-      }
-    });
-  });
-}
-
-/* ---------- ИНИЦИАЛИЗАЦИЯ ---------- */
-async function initApp(){
-  try{
-    const res = await fetch('data.json', {cache:'no-store'});
-    if(res.ok){
-      const data = await res.json();
-      if(data.address) BUILDING_ADDRESS = data.address;
-      customRoomsInfo = data.rooms || {};
     }
-  }catch(e){ console.warn('data.json не загружен:', e); }
 
-  const badge = $('addressBadge');
-  if(badge) badge.textContent = BUILDING_ADDRESS;
+    function switchFloorDirectly(floor) {
+        updateFloorButtons(floor);
+        const firstOnFloor = roomsData.find(r => r.floor === floor);
+        if (firstOnFloor) {
+            selectRoom(firstOnFloor);
+        } else {
+            // Если на этаже нет кабинетов — просто показываем схему
+            const wrapper = document.getElementById('floorplan-wrapper');
+            wrapper.innerHTML = floorPlansSVG[floor] || '<p>Схема этажа отсутствует</p>';
+            document.getElementById('detailTitle').textContent = 'Этаж пуст';
+            document.getElementById('detailMeta').innerHTML = '';
+            document.getElementById('detailHint').style.display = 'none';
+            document.getElementById('planHeading').textContent = `План ${floor}-го этажа`;
+        }
+    }
 
-  loadPlansFromStorage();
-  rebuildRoomsData();
+    function getFilteredRooms(ignoreFloor = false) {
+        const q = document.getElementById('searchInput').value.toLowerCase().trim();
+        return roomsData.filter(room => {
+            const matchesFloor = ignoreFloor || room.floor === activeFloorFilter;
+            const matchesQuery = !q ||
+                room.number.toLowerCase().includes(q) ||
+                room.title.toLowerCase().includes(q) ||
+                room.tags.some(t => t.includes(q));
+            return matchesFloor && matchesQuery;
+        });
+    }
 
-  updateFloorButtons(2);
-  selectRoom(roomsData.find(r=>r.number==='221') || roomsData[0]);
+    function renderDropdown(rooms) {
+        const dropdown = document.getElementById('searchDropdown');
+        const q = document.getElementById('searchInput').value.trim();
 
-  const params = new URLSearchParams(location.search);
-  const roomParam = params.get('room');
-  if(roomParam){
-    const r = roomsData.find(x=>x.number===roomParam);
-    if(r) selectRoom(r);
-  }
+        if (!q) {
+            dropdown.classList.remove('open');
+            return;
+        }
 
-  $('searchInput').addEventListener('input', e=>{
-    const val = e.target.value;
-    $('clearBtn').style.display = val ? 'flex' : 'none';
-    renderDropdown(getFilteredRooms(true));
-    const exact = roomsData.find(r=>r.number===val.trim());
-    if(exact) selectRoom(exact);
-  });
+        dropdown.innerHTML = '';
+        if (rooms.length === 0) {
+            dropdown.innerHTML = '<div style="padding: 14px; text-align: center; color: #64748b; font-size: 0.9rem;">Ничего не найдено</div>';
+        } else {
+            rooms.slice(0, 15).forEach(room => {
+                const item = document.createElement('div');
+                item.className = 'dropdown-item';
+                item.onclick = () => {
+                    selectRoom(room);
+                    dropdown.classList.remove('open');
+                    document.getElementById('searchInput').blur();
+                };
+                item.innerHTML = `
+                    <div class="dropdown-left">
+                        <span class="dropdown-num">Ауд. ${room.number}</span>
+                        <span class="dropdown-title">${room.title}</span>
+                    </div>
+                    <span class="dropdown-floor">${room.floor} этаж</span>
+                `;
+                dropdown.appendChild(item);
+            });
+        }
+        dropdown.classList.add('open');
+    }
 
-  document.addEventListener('click', e=>{
-    if(!e.target.closest('.search-wrapper')) $('searchDropdown').classList.remove('open');
-  });
-}
+    function renderList(rooms) {
+        const listEl = document.getElementById('resultsList');
+        const countBadge = document.getElementById('roomCountBadge');
+        if (countBadge) countBadge.textContent = rooms.length;
+        listEl.innerHTML = '';
 
-window.addEventListener('DOMContentLoaded', initApp);
+        if (rooms.length === 0) {
+            listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #64748b;">Аудитории не найдены</div>';
+            return;
+        }
+
+        rooms.forEach(room => {
+            const card = document.createElement('div');
+            card.className = `room-card ${selectedRoom && selectedRoom.number === room.number ? 'active' : ''}`;
+            card.onclick = (e) => {
+                if (e.target.closest('.card-actions')) return;
+                selectRoom(room);
+                document.getElementById('resultsList').classList.remove('expanded');
+                document.getElementById('toggleListBtn').innerHTML = `📋 Показать аудитории этажа списком (<span id="roomCountBadge">${rooms.length}</span>)`;
+            };
+            card.innerHTML = `
+                <div class="room-header">
+                    <span class="room-number">Ауд. ${room.number}</span>
+                    <span class="room-badge">${room.floor} этаж</span>
+                </div>
+                <div class="room-title">${room.title}</div>
+                <div class="room-meta">${BUILDING_ADDRESS}</div>
+                ${editorMode ? `
+                <div class="card-actions">
+                    <button onclick="editRoomCard('${room.number}')">✎ Редактировать</button>
+                    <button class="del" onclick="deleteRoom('${room.number}')">🗑 Удалить</button>
+                </div>` : ''}
+            `;
+            listEl.appendChild(card);
+        });
+    }
+
+    // Подписи названий на SVG (строятся из data.json)
+    function applyDynamicSvgLabels() {
+        const wrapper = document.getElementById('floorplan-wrapper');
+        if (!wrapper) return;
+        const svg = wrapper.querySelector('svg');
+        if (!svg) return;
+
+        svg.querySelectorAll('rect[id^="svg_"]').forEach(rect => {
+            const number = rect.id.replace('svg_', '');
+            const room = roomsData.find(r => r.number === number);
+            if (!room) return;
+
+            const g = rect.closest('g');
+            if (!g) return;
+
+            const oldSub = g.querySelector('.svg-sublabel');
+            if (oldSub) oldSub.remove();
+
+            const x = Number(rect.getAttribute('x')) + Number(rect.getAttribute('width')) / 2;
+            const y = Number(rect.getAttribute('y')) + Number(rect.getAttribute('height')) / 2 + 14;
+
+            let label = room.title || '';
+            if (label.length > 24) label = label.slice(0, 22) + '…';
+
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', x);
+            text.setAttribute('y', y);
+            text.setAttribute('class', 'svg-sublabel');
+            text.textContent = label;
+            g.appendChild(text);
+        });
+    }
+
+    function selectRoom(room) {
+        selectedRoom = room;
+        updateFloorButtons(room.floor);
+        renderList(getFilteredRooms(false));
+
+        document.getElementById('detailTitle').textContent = `Аудитория №${room.number} — ${room.title}`;
+        document.getElementById('detailMeta').innerHTML = `
+            <span>🏢 <b>Корпус ХГУ</b> (${room.floor} этаж)</span>
+            <span>📍 ${BUILDING_ADDRESS}</span>
+        `;
+
+        const hintEl = document.getElementById('detailHint');
+        if (room.hint) {
+            hintEl.style.display = 'block';
+            hintEl.textContent = `💡 Ориентир: ${room.hint}`;
+        } else {
+            hintEl.style.display = 'none';
+        }
+
+        document.getElementById('planHeading').textContent = `План ${room.floor}-го этажа`;
+        const wrapper = document.getElementById('floorplan-wrapper');
+        wrapper.innerHTML = floorPlansSVG[room.floor] || '<p>Схема этажа отсутствует</p>';
+
+        applyDynamicSvgLabels();
+        applyCustomPositions();
+        applyEditorMode();
+
+        const targetRect = document.getElementById(`svg_${room.number}`);
+        if (targetRect) {
+            targetRect.classList.add('highlighted');
+        } else {
+            const groupMap = {
+                "211": "svg_209", "213": "svg_209",
+                "212": "svg_210",
+                "411": "svg_409", "413": "svg_409"
+            };
+            const fallbackId = groupMap[room.number];
+            if (fallbackId && document.getElementById(fallbackId)) {
+                document.getElementById(fallbackId).classList.add('highlighted');
+            }
+        }
+
+        // После применения позиций перерисовываем подписи (координаты изменились)
+        if (editorMode) {
+            // Даём отработать возможным drag-событиям
+            setTimeout(() => { applyDynamicSvgLabels(); }, 0);
+        }
+    }
+
+    function selectRoomByNumber(num) {
+        if (editorMode) return; // в редакторе клик по кабинету — для перетаскивания, не для выбора
+        const room = roomsData.find(r => r.number === String(num));
+        if (room) selectRoom(room);
+    }
+
+    function clearSearch() {
+        const input = document.getElementById('searchInput');
+        input.value = '';
+        document.getElementById('clearBtn').style.display = 'none';
+        document.getElementById('searchDropdown').classList.remove('open');
+        renderList(getFilteredRooms(false));
+    }
+
+    function toggleMobileList() {
+        const list = document.getElementById('resultsList');
+        const btn = document.getElementById('toggleListBtn');
+        const count = getFilteredRooms(false).length;
+        list.classList.toggle('expanded');
+        if (list.classList.contains('expanded')) {
+            btn.innerHTML = `🔼 Скрыть список (<span id="roomCountBadge">${count}</span>)`;
+        } else {
+            btn.innerHTML = `📋 Показать аудитории этажа списком (<span id="roomCountBadge">${count}</span>)`;
+        }
+    }
+
+    // ===== Хранилище правок =====
+    function loadLocalEdits() {
+        try {
+            const raw = localStorage.getItem(LS_KEY);
+            if (raw) return JSON.parse(raw);
+        } catch (e) { console.warn('localStorage read error', e); }
+        return null;
+    }
+
+    function saveLocalEdits(edits) {
+        try {
+            localStorage.setItem(LS_KEY, JSON.stringify(edits));
+        } catch (e) { console.warn('localStorage write error', e); }
+    }
+
+    let localEdits = null; // { rooms: {...}, address: "..." }
+
+    function persistEdits() {
+        if (!localEdits) localEdits = { rooms: {}, address: BUILDING_ADDRESS };
+        localEdits.rooms = customRoomsInfo;
+        localEdits.address = BUILDING_ADDRESS;
+        saveLocalEdits(localEdits);
+    }
+
+    // ===== Применение пользовательских позиций и удалённых кабинетов =====
+    function applyCustomPositions() {
+        const wrapper = document.getElementById('floorplan-wrapper');
+        if (!wrapper) return;
+        const svg = wrapper.querySelector('svg');
+        if (!svg) return;
+
+        // Убираем все кабинеты, которых нет в roomsData
+        svg.querySelectorAll('rect[id^="svg_"]').forEach(rect => {
+            const num = rect.id.replace('svg_', '');
+            const exists = roomsData.some(r => r.number === num);
+            if (!exists) {
+                const g = rect.closest('g');
+                if (g) g.remove();
+            }
+        });
+
+        // Применяем пользовательские координаты
+        roomsData.forEach(room => {
+            if (room.pos && room.pos.floor === activeFloorFilter) {
+                const rect = document.getElementById(`svg_${room.number}`);
+                if (rect) {
+                    rect.setAttribute('x', room.pos.x);
+                    rect.setAttribute('y', room.pos.y);
+                    if (room.pos.w) rect.setAttribute('width', room.pos.w);
+                    if (room.pos.h) rect.setAttribute('height', room.pos.h);
+                    const g = rect.closest('g');
+                    if (g) {
+                        const label = g.querySelector('.svg-label');
+                        if (label) {
+                            label.setAttribute('x', room.pos.x + (room.pos.w || Number(rect.getAttribute('width'))) / 2);
+                            label.setAttribute('y', room.pos.y + (room.pos.h || Number(rect.getAttribute('height'))) / 2);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // ===== Режим редактора =====
+    function toggleEditor() {
+        editorMode = !editorMode;
+        document.getElementById('editorPanel').classList.toggle('open', editorMode);
+        document.getElementById('editorToggleBtn').classList.toggle('active', editorMode);
+        document.body.classList.toggle('editor-mode', editorMode);
+        renderList(getFilteredRooms(false));
+        applyEditorMode();
+
+        if (editorMode) {
+            const floor = activeFloorFilter;
+            document.getElementById('editorFloorSelect').value = String(floor);
+        }
+    }
+
+    function onEditorFloorChange() {
+        const floor = Number(document.getElementById('editorFloorSelect').value);
+        switchFloorDirectly(floor);
+        applyEditorMode();
+    }
+
+    function applyEditorMode() {
+        const wrapper = document.getElementById('floorplan-wrapper');
+        if (!wrapper) return;
+        const svg = wrapper.querySelector('svg');
+        if (!svg) return;
+
+        if (!editorMode) {
+            svg.querySelectorAll('rect[id^="svg_"]').forEach(rect => {
+                rect.style.pointerEvents = '';
+                rect.style.cursor = '';
+            });
+            return;
+        }
+
+        // В режиме редактора rect'ы кабинетов становятся draggable
+        svg.querySelectorAll('rect[id^="svg_"]').forEach(rect => {
+            const num = rect.id.replace('svg_', '');
+            const room = roomsData.find(r => r.number === num);
+            if (!room) return;
+            rect.style.cursor = 'move';
+            rect.style.pointerEvents = 'all';
+            makeDraggable(rect, room);
+        });
+
+        // Клик по пустому месту — запомнить координаты для нового кабинета
+        svg.addEventListener('click', onSvgEmptyClick);
+    }
+
+    let emptyClickHandler = null;
+
+    function onSvgEmptyClick(e) {
+        if (!editorMode) return;
+        if (e.target.closest('g')) return; // клик по существующему кабинету
+        const svg = e.currentTarget;
+        const pt = svg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+        pendingNewPos = {
+            floor: activeFloorFilter,
+            x: Math.round(loc.x - 40),
+            y: Math.round(loc.y - 20)
+        };
+        // Визуальный маркер
+        let marker = svg.querySelector('#pendingMarker');
+        if (marker) marker.remove();
+        marker = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        marker.id = 'pendingMarker';
+        marker.setAttribute('x', pendingNewPos.x);
+        marker.setAttribute('y', pendingNewPos.y);
+        marker.setAttribute('width', 80);
+        marker.setAttribute('height', 40);
+        marker.setAttribute('fill', 'rgba(37,99,235,0.15)');
+        marker.setAttribute('stroke', '#2563eb');
+        marker.setAttribute('stroke-dasharray', '4 3');
+        marker.setAttribute('pointer-events', 'none');
+        svg.appendChild(marker);
+        document.getElementById('newRoomNumber').focus();
+    }
+
+    function makeDraggable(rect, room) {
+        let startX, startY, origX, origY, dragging = false;
+
+        const onDown = (e) => {
+            e.preventDefault();
+            dragging = true;
+            rect.classList.add('editing-drag');
+            const svg = rect.ownerSVGElement;
+            const pt = svg.createSVGPoint();
+            pt.x = e.clientX; pt.y = e.clientY;
+            const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+            startX = loc.x;
+            startY = loc.y;
+            origX = Number(rect.getAttribute('x'));
+            origY = Number(rect.getAttribute('y'));
+
+            const onMove = (ev) => {
+                if (!dragging) return;
+                const p = svg.createSVGPoint();
+                p.x = ev.clientX; p.y = ev.clientY;
+                const l = p.matrixTransform(svg.getScreenCTM().inverse());
+                const nx = origX + (l.x - startX);
+                const ny = origY + (l.y - startY);
+                rect.setAttribute('x', nx);
+                rect.setAttribute('y', ny);
+                const g = rect.closest('g');
+                if (g) {
+                    const label = g.querySelector('.svg-label');
+                    if (label) {
+                        label.setAttribute('x', nx + Number(rect.getAttribute('width')) / 2);
+                        label.setAttribute('y', ny + Number(rect.getAttribute('height')) / 2);
+                    }
+                }
+                room.pos = {
+                    floor: activeFloorFilter,
+                    x: Math.round(nx),
+                    y: Math.round(ny),
+                    w: Number(rect.getAttribute('width')),
+                    h: Number(rect.getAttribute('height'))
+                };
+            };
+
+            const onUp = () => {
+                dragging = false;
+                rect.classList.remove('editing-drag');
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+                document.removeEventListener('touchmove', onMove);
+                document.removeEventListener('touchend', onUp);
+                if (room.pos) {
+                    customRoomsInfo[room.number] = Object.assign({}, customRoomsInfo[room.number] || {}, {
+                        title: room.title,
+                        type: room.type,
+                        hint: room.hint,
+                        pos: room.pos
+                    });
+                    persistEdits();
+                }
+                applyDynamicSvgLabels();
+            };
+
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+            document.addEventListener('touchmove', onMove, { passive: false });
+            document.addEventListener('touchend', onUp);
+        };
+
+        rect.addEventListener('mousedown', onDown);
+        rect.addEventListener('touchstart', onDown, { passive: false });
+    }
+
+    function addRoomFromForm() {
+        const num = document.getElementById('newRoomNumber').value.trim();
+        const title = document.getElementById('newRoomTitle').value.trim() || `Аудитория ${num}`;
+        const type = document.getElementById('newRoomType').value;
+        const hint = document.getElementById('newRoomHint').value.trim();
+        const floor = Number(document.getElementById('editorFloorSelect').value);
+
+        if (!num) { alert('Введите номер кабинета'); return; }
+        if (roomsData.some(r => r.number === num)) { alert('Кабинет с таким номером уже есть'); return; }
+
+        const pos = pendingNewPos && pendingNewPos.floor === floor
+            ? pendingNewPos
+            : { floor, x: 200, y: 200 };
+
+        const room = {
+            id: `room_${num}`,
+            number: num,
+            floor,
+            title,
+            type,
+            hint,
+            tags: [title.toLowerCase(), `${floor} этаж`],
+            pos
+        };
+        roomsData.push(room);
+        customRoomsInfo[num] = { title, type, hint, pos };
+        persistEdits();
+
+        document.getElementById('newRoomNumber').value = '';
+        document.getElementById('newRoomTitle').value = '';
+        document.getElementById('newRoomHint').value = '';
+        pendingNewPos = null;
+
+        updateFloorButtons(floor);
+        selectRoom(room);
+        renderList(getFilteredRooms(false));
+    }
+
+    function deleteRoom(num) {
+        if (!confirm(`Удалить кабинет ${num}?`)) return;
+        roomsData = roomsData.filter(r => r.number !== num);
+        delete customRoomsInfo[num];
+        persistEdits();
+        if (selectedRoom && selectedRoom.number === num) {
+            selectedRoom = null;
+            document.getElementById('detailTitle').textContent = 'Выберите аудиторию';
+            document.getElementById('detailMeta').innerHTML = '';
+            document.getElementById('detailHint').style.display = 'none';
+        }
+        renderList(getFilteredRooms(false));
+        const wrapper = document.getElementById('floorplan-wrapper');
+        wrapper.innerHTML = floorPlansSVG[activeFloorFilter] || '';
+        applyDynamicSvgLabels();
+        applyCustomPositions();
+        applyEditorMode();
+    }
+
+    function editRoomCard(num) {
+        const room = roomsData.find(r => r.number === num);
+        if (!room) return;
+        const newTitle = prompt('Название кабинета:', room.title);
+        if (newTitle === null) return;
+        const newHint = prompt('Ориентир (подсказка):', room.hint || '');
+        if (newHint === null) return;
+        const newType = prompt('Тип (room / admin):', room.type || 'room');
+        if (newType === null) return;
+        room.title = newTitle.trim() || room.title;
+        room.hint = newHint.trim();
+        room.type = (newType.trim() === 'admin') ? 'admin' : 'room';
+        room.tags = [room.title.toLowerCase(), `${room.floor} этаж`];
+        customRoomsInfo[num] = Object.assign({}, customRoomsInfo[num] || {}, {
+            title: room.title, type: room.type, hint: room.hint,
+            ...(room.pos ? { pos: room.pos } : {})
+        });
+        persistEdits();
+        selectRoom(room);
+    }
+
+    function downloadJson() {
+        const out = { address: BUILDING_ADDRESS, rooms: {} };
+        roomsData.forEach(r => {
+            const entry = { title: r.title, type: r.type, hint: r.hint };
+            if (r.pos) entry.pos = r.pos;
+            out.rooms[r.number] = entry;
+        });
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'data.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function uploadJson(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.address) BUILDING_ADDRESS = data.address;
+                customRoomsInfo = data.rooms || {};
+                rebuildRoomsFromCustom();
+                persistEdits();
+                document.getElementById('addressBadge').textContent = BUILDING_ADDRESS;
+                switchFloorDirectly(activeFloorFilter);
+                if (roomsData.length) selectRoom(roomsData[0]);
+            } catch (err) {
+                alert('Ошибка чтения JSON: ' + err.message);
+            }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function resetEditorChanges() {
+        if (!confirm('Сбросить все локальные правки и вернуться к data.json из репозитория?')) return;
+        localStorage.removeItem(LS_KEY);
+        localEdits = null;
+        customRoomsInfo = {};
+        rebuildRoomsFromCustom(true);
+        initFromServer();
+    }
+
+    // ===== Пересборка roomsData из customRoomsInfo =====
+    function rebuildRoomsFromCustom(useServerDefaults = false) {
+        roomsData = [];
+        const base = useServerDefaults ? {} : customRoomsInfo;
+        function addRoom(num, floor) {
+            const strNum = String(num);
+            const custom = customRoomsInfo[strNum];
+            const room = {
+                id: `room_${strNum}`,
+                number: strNum,
+                floor,
+                title: custom ? custom.title : `Учебная аудитория №${strNum}`,
+                type: custom ? custom.type : "room",
+                hint: custom ? custom.hint : `Поднимитесь на ${floor} этаж по центральной или боковой лестнице.`,
+                tags: custom ? [custom.title.toLowerCase(), `${floor} этаж`] : [`${floor} этаж`, "аудитория"]
+            };
+            if (custom && custom.pos) room.pos = custom.pos;
+            roomsData.push(room);
+        }
+        [221, 225, 223, 219, 209, 211, 213, 216, 214, 210, 212, 207, 205, 203, 206, 204, 202].forEach(n => addRoom(n, 2));
+        [4, 5, 6].forEach(floor => {
+            for (let i = 1; i <= 23; i++) addRoom(floor * 100 + i, floor);
+        });
+        // Добавляем кабинеты, которые есть в customRoomsInfo, но не в стандартном списке (добавленные пользователем)
+        Object.keys(customRoomsInfo).forEach(num => {
+            if (!roomsData.some(r => r.number === num)) {
+                const c = customRoomsInfo[num];
+                const floor = (c.pos && c.pos.floor) || Number(num[0]) * 1 || 2;
+                roomsData.push({
+                    id: `room_${num}`,
+                    number: num,
+                    floor,
+                    title: c.title,
+                    type: c.type || 'room',
+                    hint: c.hint || '',
+                    tags: [c.title.toLowerCase(), `${floor} этаж`],
+                    pos: c.pos
+                });
+            }
+        });
+    }
+
+    // ===== Инициализация =====
+    let serverData = null;
+
+    async function initFromServer() {
+        try {
+            const res = await fetch('data.json', { cache: 'no-store' });
+            if (res.ok) {
+                const data = await res.json();
+                serverData = data;
+                if (data.address) BUILDING_ADDRESS = data.address;
+                // Сливаем серверные данные с локальными правками
+                const edits = loadLocalEdits();
+                if (edits) {
+                    localEdits = edits;
+                    customRoomsInfo = Object.assign({}, data.rooms || {}, edits.rooms || {});
+                    if (edits.address) BUILDING_ADDRESS = edits.address;
+                } else {
+                    customRoomsInfo = data.rooms || {};
+                }
+            }
+        } catch (e) {
+            console.warn('data.json не загружен, используются значения по умолчанию:', e);
+            const edits = loadLocalEdits();
+            if (edits) {
+                localEdits = edits;
+                customRoomsInfo = edits.rooms || {};
+                if (edits.address) BUILDING_ADDRESS = edits.address;
+            }
+        }
+
+        document.getElementById('addressBadge').textContent = BUILDING_ADDRESS;
+
+        rebuildRoomsFromCustom();
+        updateFloorButtons(2);
+        if (roomsData.length) selectRoom(roomsData[0]);
+
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get('room');
+        const initialRoom = roomParam ? roomsData.find(r => r.number === roomParam) : null;
+        if (initialRoom) selectRoom(initialRoom);
+
+        // Поиск
+        const searchInputEl = document.getElementById('searchInput');
+        searchInputEl.addEventListener('input', (e) => {
+            const val = e.target.value;
+            document.getElementById('clearBtn').style.display = val ? 'flex' : 'none';
+            const allMatches = getFilteredRooms(true);
+            renderDropdown(allMatches);
+
+            const exactMatch = roomsData.find(r => r.number === val.trim());
+            if (exactMatch && !editorMode) selectRoom(exactMatch);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-wrapper')) {
+                document.getElementById('searchDropdown').classList.remove('open');
+            }
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', initFromServer);
 </script>
+
 </body>
 </html>
