@@ -180,53 +180,87 @@
 
     const floorPlansSVG = {
         1: `
-            <svg viewBox="0 0 560 530" preserveAspectRatio="xMidYMid meet">
+            <svg viewBox="0 0 560 520">
+                <rect x="40" y="10" width="380" height="360" class="svg-wall" rx="6"/>
+                <rect x="40" y="340" width="490" height="170" class="svg-wall" rx="6"/>
+
+                <rect x="175" y="25" width="22" height="335" class="svg-corridor"/>
+                <rect x="175" y="335" width="340" height="28" class="svg-corridor"/>
+
+                <rect x="180" y="15" width="115" height="55" class="svg-service"/>
+                <text x="237" y="42" class="svg-sublabel">Лестница / Лифт</text>
+
                 <g onclick="selectRoomByNumber('101')">
-                    <rect id="svg_101" x="20" y="20" width="150" height="62" class="svg-room"/>
+                    <rect id="svg_101" x="48" y="18" width="122" height="55" class="svg-room"/>
+                    <text x="109" y="38" class="svg-label">101</text>
                 </g>
                 <g onclick="selectRoomByNumber('104')">
-                    <rect id="svg_104" x="20" y="86" width="150" height="62" class="svg-room"/>
+                    <rect id="svg_104" x="48" y="76" width="122" height="55" class="svg-room"/>
+                    <text x="109" y="96" class="svg-label">104</text>
                 </g>
                 <g onclick="selectRoomByNumber('109')">
-                    <rect id="svg_109" x="20" y="152" width="150" height="100" class="svg-room-admin"/>
+                    <rect id="svg_109" x="48" y="134" width="122" height="115" class="svg-room-admin"/>
+                    <text x="109" y="191" class="svg-label">109</text>
                 </g>
                 <g onclick="selectRoomByNumber('110')">
-                    <rect id="svg_110" x="20" y="256" width="150" height="62" class="svg-room"/>
+                    <rect id="svg_110" x="48" y="252" width="122" height="52" class="svg-room"/>
+                    <text x="109" y="270" class="svg-label">110</text>
                 </g>
+
+                <rect x="48" y="307" width="122" height="38" class="svg-service"/>
+                <text x="109" y="326" class="svg-sublabel">Лестница</text>
                 <g onclick="selectRoomByNumber('111')">
-                    <rect id="svg_111" x="20" y="322" width="150" height="42" class="svg-room"/>
-                </g>
-                <g onclick="selectRoomByNumber('112')">
-                    <rect id="svg_112" x="20" y="368" width="150" height="62" class="svg-room"/>
+                    <rect id="svg_111" x="48" y="348" width="110" height="72" class="svg-room"/>
+                    <text x="103" y="376" class="svg-label">111</text>
                 </g>
 
                 <g onclick="selectRoomByNumber('113')">
-                    <rect id="svg_113" x="178" y="20" width="130" height="62" class="svg-room"/>
+                    <rect id="svg_113" x="202" y="74" width="93" height="65" class="svg-room"/>
+                    <text x="248" y="98" class="svg-label">113</text>
                 </g>
                 <g onclick="selectRoomByNumber('102')">
-                    <rect id="svg_102" x="178" y="86" width="130" height="62" class="svg-room"/>
+                    <rect id="svg_102" x="202" y="142" width="93" height="45" class="svg-room"/>
+                    <text x="248" y="158" class="svg-label">102</text>
                 </g>
                 <g onclick="selectRoomByNumber('103')">
-                    <rect id="svg_103" x="178" y="152" width="130" height="62" class="svg-room"/>
-                </g>
-                <g onclick="selectRoomByNumber('105')">
-                    <rect id="svg_105" x="178" y="218" width="130" height="62" class="svg-room"/>
-                </g>
-                <g onclick="selectRoomByNumber('106')">
-                    <rect id="svg_106" x="178" y="284" width="90" height="70" class="svg-room"/>
-                </g>
-                <g onclick="selectRoomByNumber('107')">
-                    <rect id="svg_107" x="272" y="284" width="78" height="70" class="svg-room"/>
-                </g>
-                <g onclick="selectRoomByNumber('108')">
-                    <rect id="svg_108" x="354" y="284" width="78" height="70" class="svg-room"/>
-                </g>
-                <g onclick="selectRoomByNumber('115')">
-                    <rect id="svg_115" x="436" y="284" width="78" height="70" class="svg-room"/>
+                    <rect id="svg_103" x="202" y="190" width="93" height="65" class="svg-room"/>
+                    <text x="248" y="214" class="svg-label">103</text>
                 </g>
 
+                <rect x="202" y="265" width="75" height="68" class="svg-service"/>
+                <text x="239" y="299" class="svg-sublabel">Санузел</text>
+
+                <g onclick="selectRoomByNumber('106')">
+                    <rect id="svg_106" x="280" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="319" y="299" class="svg-label">106</text>
+                </g>
+                <g onclick="selectRoomByNumber('107')">
+                    <rect id="svg_107" x="361" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="400" y="299" class="svg-label">107</text>
+                </g>
+                <g onclick="selectRoomByNumber('108')">
+                    <rect id="svg_108" x="442" y="265" width="78" height="68" class="svg-room"/>
+                    <text x="481" y="299" class="svg-label">108</text>
+                </g>
+
+                <g onclick="selectRoomByNumber('105')">
+                    <rect id="svg_105" x="155" y="425" width="82" height="76" class="svg-room"/>
+                    <text x="196" y="463" class="svg-label">105</text>
+                </g>
+                <g onclick="selectRoomByNumber('112')">
+                    <rect id="svg_112" x="240" y="425" width="82" height="76" class="svg-room"/>
+                    <text x="281" y="463" class="svg-label">112</text>
+                </g>
+                <g onclick="selectRoomByNumber('115')">
+                    <rect id="svg_115" x="325" y="425" width="82" height="76" class="svg-room"/>
+                    <text x="366" y="463" class="svg-label">115</text>
+                </g>
+                <rect x="410" y="425" width="110" height="76" class="svg-service"/>
+                <text x="465" y="463" class="svg-sublabel">Вход / Выход</text>
+
                 <g onclick="selectRoomByNumber('114')">
-                    <rect id="svg_114" x="178" y="420" width="88" height="90" class="svg-room"/>
+                    <rect id="svg_114" x="202" y="20" width="93" height="50" class="svg-room"/>
+                    <text x="248" y="45" class="svg-label">114</text>
                 </g>
             </svg>
         `,
