@@ -209,9 +209,17 @@
 
                 <rect x="48" y="307" width="122" height="38" class="svg-service"/>
                 <text x="109" y="326" class="svg-sublabel">Лестница</text>
+
+                <!-- Уменьшенная 111 -->
                 <g onclick="selectRoomByNumber('111')">
-                    <rect id="svg_111" x="48" y="348" width="110" height="72" class="svg-room"/>
-                    <text x="103" y="376" class="svg-label">111</text>
+                    <rect id="svg_111" x="48" y="348" width="110" height="42" class="svg-room"/>
+                    <text x="103" y="372" class="svg-label">111</text>
+                </g>
+
+                <!-- Новая комната 116 в красной зоне -->
+                <g onclick="selectRoomByNumber('116')">
+                    <rect id="svg_116" x="48" y="394" width="110" height="58" class="svg-room"/>
+                    <text x="103" y="424" class="svg-label">116</text>
                 </g>
 
                 <g onclick="selectRoomByNumber('113')">
@@ -723,8 +731,8 @@
             });
         }
 
-        // 1 этаж
-        for (let i = 101; i <= 115; i++) addRoom(i, 1);
+        // 1 этаж: 101–116
+        for (let i = 101; i <= 116; i++) addRoom(i, 1);
 
         // 2 этаж
         [221, 225, 223, 219, 209, 211, 213, 216, 214, 210, 212, 207, 205, 203, 206, 204, 202].forEach(n => addRoom(n, 2));
